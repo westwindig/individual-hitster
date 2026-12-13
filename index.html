@@ -92,6 +92,7 @@
   .paused .eq i { animation-play-state: paused; opacity: .45; }
   .stuck .eq i { animation: none; height: 18%; opacity: .35; }
   .stuck #ctrl { display: none; }
+  .vorbei #b-toggle { display: none; }
   .state { font-size: 1.2rem; font-weight: 700; text-align: center; min-height: 1.6em; }
 
   .hint {
@@ -186,8 +187,8 @@
       <div class="state" id="state">Starte …</div>
       <div class="row" id="ctrl">
         <button class="btn-ghost" id="b-toggle">Pause</button>
-        <button class="btn-ghost" id="b-restart">↺ Von vorn</button>
-        <button class="btn-ghost" id="b-fwd">+15 s</button>
+        <button class="btn-ghost" id="b-restart">↺ Nochmal</button>
+        <button class="btn-ghost" id="b-fwd">Andere Stelle</button>
       </div>
       <div class="hint" id="hint-play"></div>
       <button id="b-next">Nächste Karte scannen</button>
@@ -419,7 +420,49 @@
   }
 
   // ---------- Abspielen ----------
+  const AUSSCHNITT_MS = 30000;   // so lange läuft jeder Song (zufällige Stelle); 0 = ganzer Song
   let current = null, deviceId = null, paused = false, waitingForDevice = false;
+  let dauer = 0, startPos = 0, rest = AUSSCHNITT_MS, endeUm = 0, endeTimer = null, anzeigeTimer = null;
+
+  function stopTimer() {
+    clearTimeout(endeTimer); clearInterval(anzeigeTimer);
+    endeTimer = anzeigeTimer = null;
+  }
+  function zeigeRest() {
+    $("state").textContent = "♪ noch " + Math.max(0, Math.ceil((endeUm - Date.now()) / 1000)) + " s";
+  }
+  function startTimer() {
+    stopTimer();
+    if (!AUSSCHNITT_MS) { $("state").textContent = "♪ Song läuft"; return; }
+    endeUm = Date.now() + rest;
+    zeigeRest();
+    anzeigeTimer = setInterval(zeigeRest, 250);
+    endeTimer = setTimeout(zeitUm, rest + 700);   // kleiner Puffer, bis Spotify wirklich spielt
+  }
+  async function zeitUm() {
+    stopTimer();
+    rest = 0;
+    paused = true;
+    document.body.classList.add("paused", "vorbei");
+    $("state").textContent = "Zeit um!";
+    if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+    await control("PUT", "/me/player/pause");
+  }
+  function zufallsStart() {
+    if (!AUSSCHNITT_MS || !dauer) return 0;
+    const max = dauer - AUSSCHNITT_MS - 3000;   // nicht bis ganz ans Songende
+    return max > 0 ? Math.floor(Math.random() * max) : 0;
+  }
+  function spielenAb(devId, pos) {
+    return api("PUT", "/me/player/play?device_id=" + encodeURIComponent(devId), { uris: ["spotify:track:" + current], position_ms: pos });
+  }
+  function laeuft() {
+    paused = false;
+    document.body.classList.remove("paused", "vorbei");
+    $("b-toggle").textContent = "Pause";
+    rest = AUSSCHNITT_MS;
+    startTimer();
+  }
 
   function noDeviceHint() {
     waitingForDevice = true;
@@ -434,29 +477,37 @@
   }
 
   async function play(id) {
+    stopTimer();
     current = id;
     paused = false;
     waitingForDevice = false;
     show("play");
-    document.body.classList.remove("paused", "stuck");
+    document.body.classList.remove("paused", "stuck", "vorbei");
     hint("hint-play", "");
     $("state").textContent = "Starte …";
     $("b-toggle").textContent = "Pause";
     try {
+      // Songlänge für den Zufallsstart holen (der Titel wird nirgends angezeigt)
+      dauer = 0;
+      if (AUSSCHNITT_MS) {
+        const t = await api("GET", "/tracks/" + encodeURIComponent(id));
+        if (t.ok) dauer = (await t.json()).duration_ms || 0;
+      }
+      startPos = zufallsStart();
       let dev = await chooseDevice();
       if (!dev) return noDeviceHint();
-      let res = await api("PUT", "/me/player/play?device_id=" + encodeURIComponent(dev.id), { uris: ["spotify:track:" + id], position_ms: 0 });
+      let res = await spielenAb(dev.id, startPos);
       if (res.status === 404) {
         // Gerät war kurz weg: neu suchen und einmal wiederholen
         await sleep(800);
         dev = await chooseDevice();
         if (!dev) return noDeviceHint();
-        res = await api("PUT", "/me/player/play?device_id=" + encodeURIComponent(dev.id), { uris: ["spotify:track:" + id], position_ms: 0 });
+        res = await spielenAb(dev.id, startPos);
       }
       if (res.status === 404) return noDeviceHint();
       if (!res.ok) throw new Error(await errorText(res));
       deviceId = dev.id;
-      $("state").textContent = "♪ Song läuft";
+      laeuft();
       // Song wiederholen statt danach fremde Songs abzuspielen
       api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(dev.id)).catch(() => {});
     } catch (e) {
@@ -484,21 +535,33 @@
   async function toggle() {
     if (waitingForDevice || !current) return;
     if (!paused) {
+      const merk = Math.max(0, endeUm - Date.now());
+      stopTimer();
       if (await control("PUT", "/me/player/pause", "Pausiert")) {
+        rest = merk;
         paused = true; document.body.classList.add("paused"); $("b-toggle").textContent = "Weiter";
-      }
+      } else { rest = merk; startTimer(); }
     } else {
-      if (await control("PUT", "/me/player/play", "♪ Song läuft")) {
+      if (await control("PUT", "/me/player/play")) {
         paused = false; document.body.classList.remove("paused"); $("b-toggle").textContent = "Pause";
+        startTimer();
       }
     }
   }
-  async function forward() {
+  // gleicher Ausschnitt nochmal, oder eine neue zufällige Stelle
+  async function nochmal(neueStelle) {
+    if (waitingForDevice || !current || !deviceId) return;
+    stopTimer();
+    if (neueStelle) startPos = zufallsStart();
     try {
-      const res = await api("GET", "/me/player");
-      const pos = res.status === 200 ? ((await res.json()).progress_ms || 0) : 0;
-      await control("PUT", "/me/player/seek?position_ms=" + (pos + 15000));
-    } catch (e) { if (e instanceof AuthError) logout(); }
+      const res = await spielenAb(deviceId, startPos);
+      if (res.status === 404) return play(current);
+      if (!res.ok) throw new Error(await errorText(res));
+      laeuft();
+    } catch (e) {
+      if (e instanceof AuthError) return logout();
+      toast(e.message || "Fehler");
+    }
   }
 
   // ---------- QR-Scanner ----------
@@ -590,10 +653,8 @@
   $("b-next").onclick = openScanner;
   $("b-cancel").onclick = closeScanner;
   $("b-toggle").onclick = toggle;
-  $("b-restart").onclick = () => control("PUT", "/me/player/seek?position_ms=0", "♪ Song läuft").then((ok) => {
-    if (ok && paused) toggle();
-  });
-  $("b-fwd").onclick = forward;
+  $("b-restart").onclick = () => nochmal(false);
+  $("b-fwd").onclick = () => nochmal(true);
   $("b-home").onclick = () => { show("main"); updateDeviceLabel(); };
   $("b-device").onclick = openDeviceSheet;
   $("b-sheet-close").onclick = () => $("sheet").classList.remove("on");
