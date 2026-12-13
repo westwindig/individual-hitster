@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16132B">
+<meta name="robots" content="noindex">
+<title>Song-Zeitreise</title>
+<link rel="icon" type="image/png" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  @font-face { font-family: "Poppins"; font-weight: 500; src: url("Poppins-Medium.ttf") format("truetype"); font-display: swap; }
+  @font-face { font-family: "Poppins"; font-weight: 700; src: url("Poppins-Bold.ttf") format("truetype"); font-display: swap; }
+
+  :root {
+    --bg: #16132B;
+    --bg2: #241E47;
+    --text: #F2F0FF;
+    --muted: #A9A4C9;
+    --pink: #FF4FA3;
+    --cyan: #29D3F2;
+    --yellow: #FFD23F;
+    --violet: #8C6CFF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-weight: 500;
+    color: var(--text);
+    background: radial-gradient(120% 80% at 50% 0%, var(--bg2) 0%, var(--bg) 60%) fixed;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+  main {
+    min-height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+  }
+  h1 { font-weight: 700; font-size: 1.55rem; text-align: center; margin: 8px 0 0; letter-spacing: -0.01em; }
+  .sub { text-align: center; color: var(--muted); margin: 6px 0 0; font-size: .95rem; }
+  .screen { display: none; flex: 1; flex-direction: column; }
+  .screen.on { display: flex; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
+
+  button, .btn {
+    font: inherit; font-weight: 700; border: 0; cursor: pointer; color: var(--bg);
+    background: var(--text); border-radius: 999px; padding: 14px 26px; font-size: 1rem;
+    text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .12s ease, opacity .12s;
+  }
+  button:active, .btn:active { transform: scale(.96); }
+  button:disabled { opacity: .5; }
+  .btn-spotify { background: #1ED760; color: #08130C; }
+  .btn-ghost { background: rgba(255,255,255,.08); color: var(--text); }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* Großer Scan-Knopf als Schallplatte */
+  .disc {
+    position: relative; width: min(68vw, 260px); aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle, #0E0B1E 0 22%, #1B1638 23% 100%);
+    color: var(--text); padding: 0; box-shadow: 0 18px 50px rgba(0,0,0,.45);
+    display: grid; place-items: center;
+  }
+  .disc::before, .disc::after {
+    content: ""; position: absolute; inset: 7%; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: var(--pink); border-right-color: var(--cyan);
+    animation: spin 6s linear infinite;
+  }
+  .disc::after { inset: 16%; border-top-color: var(--yellow); border-left-color: var(--violet); animation-duration: 9s; animation-direction: reverse; }
+  .disc span { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.15rem; }
+  .disc svg { width: 46px; height: 46px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pill {
+    background: rgba(255,255,255,.07); color: var(--muted); font-weight: 500; font-size: .88rem;
+    padding: 9px 16px; max-width: 100%;
+  }
+  .pill b { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; display: inline-block; vertical-align: bottom; }
+
+  /* Equalizer beim Abspielen */
+  .eq { display: flex; gap: 9px; align-items: flex-end; height: 120px; }
+  .eq i { width: 16px; border-radius: 8px; background: linear-gradient(var(--pink), var(--violet)); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { background: linear-gradient(var(--cyan), var(--violet)); animation-delay: -.3s; }
+  .eq i:nth-child(3) { background: linear-gradient(var(--yellow), var(--pink)); animation-delay: -.6s; }
+  .eq i:nth-child(4) { background: linear-gradient(var(--violet), var(--cyan)); animation-delay: -.15s; }
+  .eq i:nth-child(5) { background: linear-gradient(var(--pink), var(--yellow)); animation-delay: -.45s; }
+  @keyframes eq { 0%,100% { height: 18%; } 50% { height: 100%; } }
+  .paused .eq i { animation-play-state: paused; opacity: .45; }
+  .stuck .eq i { animation: none; height: 18%; opacity: .35; }
+  .stuck #ctrl { display: none; }
+  .state { font-size: 1.2rem; font-weight: 700; text-align: center; min-height: 1.6em; }
+
+  .hint {
+    display: none; background: rgba(255,79,163,.12); border: 1px solid rgba(255,79,163,.35);
+    border-radius: 16px; padding: 14px 16px; font-size: .92rem; line-height: 1.45; color: var(--text);
+  }
+  .hint.on { display: block; }
+  .hint .row { margin-top: 12px; justify-content: flex-start; }
+  .hint button, .hint .btn { padding: 10px 16px; font-size: .9rem; }
+
+  .foot { display: flex; justify-content: center; gap: 18px; margin-top: 12px; }
+  .link { background: none; color: var(--muted); font-weight: 500; font-size: .85rem; padding: 6px; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Scanner */
+  #scanner { position: fixed; inset: 0; background: #000; display: none; z-index: 10; }
+  #scanner.on { display: block; }
+  #scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .frame {
+    position: absolute; left: 50%; top: 45%; width: min(70vw, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 24px; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); border: 3px solid rgba(255,255,255,.9);
+  }
+  .frame::after {
+    content: ""; position: absolute; left: 8%; right: 8%; height: 3px; top: 10%; border-radius: 3px;
+    background: var(--pink); box-shadow: 0 0 14px var(--pink); animation: scan 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes scan { to { top: 88%; } }
+  .scan-ui { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .scan-ui p { margin: 0; color: #fff; text-shadow: 0 1px 6px #000; }
+
+  /* Geräteauswahl */
+  #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 20; align-items: flex-end; justify-content: center; }
+  #sheet.on { display: flex; }
+  .sheet-box { width: 100%; max-width: 480px; background: var(--bg2); border-radius: 22px 22px 0 0; padding: 20px 18px max(20px, env(safe-area-inset-bottom)); }
+  .sheet-box h2 { margin: 0 0 12px; font-size: 1.1rem; }
+  .dev { width: 100%; justify-content: space-between; background: rgba(255,255,255,.06); color: var(--text); margin-bottom: 8px; border-radius: 14px; font-weight: 500; }
+  .dev.sel { outline: 2px solid var(--cyan); }
+  .dev small { color: var(--muted); }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0; z-index: 30;
+    background: #fff; color: var(--bg); border-radius: 12px; padding: 10px 16px; font-size: .9rem; max-width: 90vw;
+    transition: all .25s ease; pointer-events: none; text-align: center;
+  }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="titel">Song-Zeitreise</h1>
+
+  <!-- Einrichtung fehlt -->
+  <section class="screen" id="s-setup">
+    <div class="center">
+      <p class="sub">In <code>web/config.js</code> fehlt noch die Spotify Client ID.<br>
+      Führe einmal <code>songs_holen.py</code> aus oder trag sie von Hand ein (siehe README).</p>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section class="screen" id="s-login">
+    <div class="center">
+      <p class="sub">Karten scannen, Song erraten, auf dem Zeitstrahl einsortieren.</p>
+      <button class="btn-spotify" id="b-login">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm4.8 15.1a.7.7 0 0 1-.9.2c-2.5-1.5-5.6-1.8-9.3-1a.7.7 0 1 1-.3-1.3c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9Zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.1-2.2-10.5-1.2a.8.8 0 1 1-.5-1.6c3.8-1.1 8.6-.6 11.8 1.4.4.2.5.7.3 1.1Zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7Z"/></svg>
+        Mit Spotify verbinden
+      </button>
+      <p class="sub" style="font-size:.82rem">Spotify Premium nötig. Die Songs laufen in deiner Spotify-App.</p>
+    </div>
+  </section>
+
+  <!-- Bereit -->
+  <section class="screen" id="s-main">
+    <div class="center">
+      <button class="disc" id="b-scan" aria-label="Karte scannen">
+        <span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
+          Karte scannen
+        </span>
+      </button>
+      <button class="pill" id="b-device">Wiedergabe auf: <b id="dev-name">automatisch</b> ▾</button>
+      <div class="hint" id="hint-main"></div>
+    </div>
+    <div class="foot">
+      <button class="link" id="b-logout">Abmelden</button>
+    </div>
+  </section>
+
+  <!-- Song läuft -->
+  <section class="screen" id="s-play">
+    <div class="center">
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="state" id="state">Starte …</div>
+      <div class="row" id="ctrl">
+        <button class="btn-ghost" id="b-toggle">Pause</button>
+        <button class="btn-ghost" id="b-restart">↺ Von vorn</button>
+        <button class="btn-ghost" id="b-fwd">+15 s</button>
+      </div>
+      <div class="hint" id="hint-play"></div>
+      <button id="b-next">Nächste Karte scannen</button>
+    </div>
+    <div class="foot">
+      <button class="link" id="b-home">Zurück</button>
+    </div>
+  </section>
+</main>
+
+<!-- Kamera -->
+<div id="scanner">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="frame"></div>
+  <div class="scan-ui">
+    <p>QR-Code der Karte in den Rahmen halten</p>
+    <button class="btn-ghost" id="b-cancel" style="background:rgba(0,0,0,.55);color:#fff">Abbrechen</button>
+  </div>
+</div>
+
+<!-- Geräteauswahl -->
+<div id="sheet">
+  <div class="sheet-box">
+    <h2>Wo soll die Musik laufen?</h2>
+    <div id="dev-list"></div>
+    <div class="row" style="margin-top:6px"><button class="btn-ghost" id="b-sheet-close">Fertig</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script src="jsQR.min.js"></script>
+<script>
+"use strict";
+(() => {
+  const CFG = window.APP_CONFIG || {};
+  const CLIENT_ID = (CFG.clientId || "").trim();
+  const REDIRECT_URI = location.origin + location.pathname.replace(/index\.html$/, "");
+  const SCOPES = "user-read-playback-state user-modify-playback-state";
+  const API = "https://api.spotify.com/v1";
+  const K = { token: "sz_token", device: "sz_device", verifier: "sz_verifier", state: "sz_state", pending: "sz_pending" };
+
+  // ---------- kleine Helfer ----------
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let toastTimer;
+  function toast(text, ms = 2600) {
+    const t = $("toast");
+    t.textContent = text;
+    t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("on"), ms);
+  }
+  function show(name) {
+    document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
+    if (name === "main" || name === "play") keepAwake();
+  }
+  function hint(where, html) {
+    const h = $(where);
+    h.innerHTML = html || "";
+    h.classList.toggle("on", !!html);
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  if (CFG.titel) { $("titel").textContent = CFG.titel; document.title = CFG.titel; }
+
+  // ---------- Bildschirm anlassen ----------
+  let wakeLock = null;
+  async function keepAwake() {
+    try { if ("wakeLock" in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request("screen"); wakeLock.addEventListener("release", () => (wakeLock = null)); } } catch {}
+  }
+
+  // ---------- Spotify-Login (PKCE) ----------
+  function randomString(n) {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(n));
+    return Array.from(bytes, (b) => chars[b % chars.length]).join("");
+  }
+  function base64url(buf) {
+    return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  async function login() {
+    const verifier = randomString(64);
+    const state = randomString(16);
+    const challenge = base64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    store.set(K.verifier, verifier);
+    store.set(K.state, state);
+    const p = new URLSearchParams({
+      client_id: CLIENT_ID, response_type: "code", redirect_uri: REDIRECT_URI,
+      code_challenge_method: "S256", code_challenge: challenge, scope: SCOPES, state,
+    });
+    location.href = "https://accounts.spotify.com/authorize?" + p.toString();
+  }
+  function saveToken(t, oldRefresh) {
+    const tok = {
+      access_token: t.access_token,
+      refresh_token: t.refresh_token || oldRefresh,
+      expires_at: Date.now() + (t.expires_in || 3600) * 1000,
+    };
+    store.set(K.token, JSON.stringify(tok));
+    return tok;
+  }
+  function loadToken() {
+    try { return JSON.parse(store.get(K.token) || "null"); } catch { return null; }
+  }
+  async function handleRedirect() {
+    const p = new URLSearchParams(location.search);
+    if (!p.has("code") && !p.has("error")) return;
+    history.replaceState(null, "", REDIRECT_URI);
+    if (p.has("error")) { toast("Spotify-Login abgebrochen"); return; }
+    if (p.get("state") !== store.get(K.state)) { toast("Login-Prüfung fehlgeschlagen, bitte nochmal."); return; }
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        grant_type: "authorization_code", code: p.get("code"), redirect_uri: REDIRECT_URI,
+        client_id: CLIENT_ID, code_verifier: store.get(K.verifier) || "",
+      }),
+    });
+    store.del(K.verifier); store.del(K.state);
+    if (!res.ok) { toast("Login fehlgeschlagen (" + res.status + ")", 5000); return; }
+    saveToken(await res.json());
+  }
+  let refreshing = null;
+  async function accessToken(force = false) {
+    const t = loadToken();
+    if (!t) return null;
+    if (!force && Date.now() < t.expires_at - 60000) return t.access_token;
+    if (!t.refresh_token) { store.del(K.token); return null; }
+    if (!refreshing) {
+      refreshing = (async () => {
+        const res = await fetch("https://accounts.spotify.com/api/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: t.refresh_token, client_id: CLIENT_ID }),
+        }).catch(() => null);
+        if (!res) return null; // offline: Token behalten
+        if (!res.ok) { store.del(K.token); return null; } // z. B. nach 6 Monaten abgelaufen
+        return saveToken(await res.json(), t.refresh_token).access_token;
+      })().finally(() => setTimeout(() => (refreshing = null), 0));
+    }
+    return refreshing;
+  }
+  class AuthError extends Error {}
+  let lastStatus = 0;
+  async function api(method, path, body) {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const tok = await accessToken(attempt > 0 && lastStatus === 401);
+      if (!tok) throw new AuthError();
+      const opt = { method, headers: { Authorization: "Bearer " + tok } };
+      if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+      let res;
+      try { res = await fetch(API + path, opt); }
+      catch { throw new Error("Keine Verbindung zu Spotify. Internet an?"); }
+      lastStatus = res.status;
+      if (res.status === 401 && attempt === 0) continue;
+      if (res.status === 429 && attempt < 2) { await sleep((+res.headers.get("Retry-After") || 1) * 1000); continue; }
+      return res;
+    }
+  }
+  async function errorText(res) {
+    let j = {};
+    try { j = await res.json(); } catch {}
+    const msg = (j.error && (j.error.message || j.error.reason)) || "";
+    if (res.status === 403 && /premium/i.test(msg + (j.error && j.error.reason))) return "Dafür braucht das Spotify-Konto Premium.";
+    if (res.status === 403 && /regist|allow|user/i.test(msg)) return "Dieses Spotify-Konto ist in der Developer-App nicht freigeschaltet (Dashboard → User Management).";
+    return "Spotify meldet " + res.status + (msg ? ": " + esc(msg) : "");
+  }
+  function logout() {
+    store.del(K.token);
+    show("login");
+  }
+
+  // ---------- Geräte ----------
+  async function devices() {
+    const res = await api("GET", "/me/player/devices");
+    if (!res.ok) throw new Error(await errorText(res));
+    const j = await res.json();
+    return (j.devices || []).filter((d) => !d.is_restricted && d.id);
+  }
+  async function chooseDevice() {
+    const list = await devices();
+    const saved = store.get(K.device);
+    return list.find((d) => d.id === saved) || list.find((d) => d.is_active) ||
+      list.find((d) => d.type === "Smartphone") || list[0] || null;
+  }
+  async function updateDeviceLabel() {
+    const saved = store.get(K.device);
+    if (!saved) { $("dev-name").textContent = "automatisch"; return; }
+    try {
+      const d = (await devices()).find((x) => x.id === saved);
+      $("dev-name").textContent = d ? d.name : "automatisch";
+    } catch { /* egal */ }
+  }
+  async function openDeviceSheet() {
+    const box = $("dev-list");
+    box.innerHTML = "<p class='sub'>Suche Geräte …</p>";
+    $("sheet").classList.add("on");
+    let list = [];
+    try { list = await devices(); } catch (e) { if (e instanceof AuthError) return logout(); box.innerHTML = "<p class='sub'>" + esc(e.message) + "</p>"; return; }
+    const saved = store.get(K.device);
+    const items = [{ id: "", name: "Automatisch", type: "aktives Gerät" }, ...list];
+    box.innerHTML = "";
+    items.forEach((d) => {
+      const b = document.createElement("button");
+      b.className = "dev" + ((d.id || "") === (saved || "") ? " sel" : "");
+      b.innerHTML = "<span>" + esc(d.name) + "</span><small>" + esc(d.type || "") + "</small>";
+      b.onclick = () => {
+        if (d.id) store.set(K.device, d.id); else store.del(K.device);
+        $("dev-name").textContent = d.id ? d.name : "automatisch";
+        $("sheet").classList.remove("on");
+      };
+      box.appendChild(b);
+    });
+    if (!list.length) {
+      const p = document.createElement("p");
+      p.className = "sub";
+      p.textContent = "Keine Spotify-Geräte online. Öffne kurz die Spotify-App und versuch es nochmal.";
+      box.appendChild(p);
+    }
+  }
+
+  // ---------- Abspielen ----------
+  let current = null, deviceId = null, paused = false, waitingForDevice = false;
+
+  function noDeviceHint() {
+    waitingForDevice = true;
+    document.body.classList.add("stuck");
+    $("state").textContent = "Kein Spotify-Gerät gefunden";
+    hint("hint-play",
+      "Spotify ist auf dem Handy gerade nicht erreichbar. Öffne kurz die <b>Spotify-App</b> " +
+      "(einmal Play/Pause reicht) und komm dann hierher zurück, der Song startet dann automatisch." +
+      "<div class='row'><a class='btn btn-spotify' href='spotify:'>Spotify öffnen</a>" +
+      "<button class='btn-ghost' id='b-retry'>Nochmal versuchen</button></div>");
+    $("b-retry").onclick = () => play(current);
+  }
+
+  async function play(id) {
+    current = id;
+    paused = false;
+    waitingForDevice = false;
+    show("play");
+    document.body.classList.remove("paused", "stuck");
+    hint("hint-play", "");
+    $("state").textContent = "Starte …";
+    $("b-toggle").textContent = "Pause";
+    try {
+      let dev = await chooseDevice();
+      if (!dev) return noDeviceHint();
+      let res = await api("PUT", "/me/player/play?device_id=" + encodeURIComponent(dev.id), { uris: ["spotify:track:" + id], position_ms: 0 });
+      if (res.status === 404) {
+        // Gerät war kurz weg: neu suchen und einmal wiederholen
+        await sleep(800);
+        dev = await chooseDevice();
+        if (!dev) return noDeviceHint();
+        res = await api("PUT", "/me/player/play?device_id=" + encodeURIComponent(dev.id), { uris: ["spotify:track:" + id], position_ms: 0 });
+      }
+      if (res.status === 404) return noDeviceHint();
+      if (!res.ok) throw new Error(await errorText(res));
+      deviceId = dev.id;
+      $("state").textContent = "♪ Song läuft";
+      // Song wiederholen statt danach fremde Songs abzuspielen
+      api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(dev.id)).catch(() => {});
+    } catch (e) {
+      if (e instanceof AuthError) { store.set(K.pending, id); return logout(); }
+      $("state").textContent = "Hat nicht geklappt";
+      document.body.classList.add("stuck");
+      hint("hint-play", esc(e.message) + "<div class='row'><button class='btn-ghost' id='b-retry'>Nochmal versuchen</button></div>");
+      $("b-retry").onclick = () => play(current);
+    }
+  }
+
+  async function control(method, path, okText) {
+    try {
+      const q = (path.includes("?") ? "&" : "?") + (deviceId ? "device_id=" + encodeURIComponent(deviceId) : "");
+      const res = await api(method, path + (deviceId ? q : ""));
+      if (!res.ok) throw new Error(await errorText(res));
+      if (okText) $("state").textContent = okText;
+      return true;
+    } catch (e) {
+      if (e instanceof AuthError) return logout();
+      toast(e.message || "Fehler");
+      return false;
+    }
+  }
+  async function toggle() {
+    if (waitingForDevice || !current) return;
+    if (!paused) {
+      if (await control("PUT", "/me/player/pause", "Pausiert")) {
+        paused = true; document.body.classList.add("paused"); $("b-toggle").textContent = "Weiter";
+      }
+    } else {
+      if (await control("PUT", "/me/player/play", "♪ Song läuft")) {
+        paused = false; document.body.classList.remove("paused"); $("b-toggle").textContent = "Pause";
+      }
+    }
+  }
+  async function forward() {
+    try {
+      const res = await api("GET", "/me/player");
+      const pos = res.status === 200 ? ((await res.json()).progress_ms || 0) : 0;
+      await control("PUT", "/me/player/seek?position_ms=" + (pos + 15000));
+    } catch (e) { if (e instanceof AuthError) logout(); }
+  }
+
+  // ---------- QR-Scanner ----------
+  const video = $("video");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let stream = null, scanning = false, detector = null, lastUnknown = 0;
+
+  function trackId(text) {
+    const m = String(text).match(/[#?&]t=([A-Za-z0-9]{22})/) ||
+      String(text).match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?track\/([A-Za-z0-9]{22})/i) ||
+      String(text).match(/spotify:track:([A-Za-z0-9]{22})/);
+    return m ? m[1] : null;
+  }
+
+  async function openScanner() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("Kamera geht nur über https:// und in Safari/Chrome.", 4000);
+      return;
+    }
+    $("scanner").classList.add("on");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+      });
+    } catch (e) {
+      closeScanner();
+      toast("Kein Kamerazugriff. Bitte in den Browser-Einstellungen erlauben.", 4500);
+      return;
+    }
+    video.srcObject = stream;
+    try { await video.play(); } catch {}
+    detector = null;
+    if ("BarcodeDetector" in window) {
+      try {
+        const formats = await window.BarcodeDetector.getSupportedFormats();
+        if (formats.includes("qr_code")) detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+      } catch {}
+    }
+    scanning = true;
+    tick();
+  }
+  function closeScanner() {
+    scanning = false;
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    stream = null;
+    video.srcObject = null;
+    $("scanner").classList.remove("on");
+  }
+  async function readFrame() {
+    if (detector) {
+      try {
+        const codes = await detector.detect(video);
+        return codes.length ? codes[0].rawValue : null;
+      } catch { detector = null; }
+    }
+    const w = video.videoWidth, h = video.videoHeight;
+    if (!w || !h || typeof jsQR !== "function") return null;
+    const scale = Math.min(1, 800 / Math.max(w, h));
+    canvas.width = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const code = jsQR(img.data, img.width, img.height, { inversionAttempts: "attemptBoth" });
+    return code ? code.data : null;
+  }
+  async function tick() {
+    if (!scanning) return;
+    if (video.readyState >= 2) {
+      const text = await readFrame();
+      if (text && scanning) {
+        const id = trackId(text);
+        if (id) {
+          if (navigator.vibrate) navigator.vibrate(60);
+          closeScanner();
+          play(id);
+          return;
+        }
+        if (Date.now() - lastUnknown > 2500) { lastUnknown = Date.now(); toast("Diese Karte gehört nicht zum Spiel."); }
+      }
+    }
+    setTimeout(tick, 110);
+  }
+
+  // ---------- Knöpfe ----------
+  $("b-login").onclick = login;
+  $("b-logout").onclick = logout;
+  $("b-scan").onclick = openScanner;
+  $("b-next").onclick = openScanner;
+  $("b-cancel").onclick = closeScanner;
+  $("b-toggle").onclick = toggle;
+  $("b-restart").onclick = () => control("PUT", "/me/player/seek?position_ms=0", "♪ Song läuft").then((ok) => {
+    if (ok && paused) toggle();
+  });
+  $("b-fwd").onclick = forward;
+  $("b-home").onclick = () => { show("main"); updateDeviceLabel(); };
+  $("b-device").onclick = openDeviceSheet;
+  $("b-sheet-close").onclick = () => $("sheet").classList.remove("on");
+  $("sheet").onclick = (e) => { if (e.target.id === "sheet") $("sheet").classList.remove("on"); };
+
+  // Karte mit der normalen Handykamera gescannt, während die App schon offen ist
+  window.addEventListener("hashchange", async () => {
+    const id = trackId(location.hash);
+    if (!id) return;
+    history.replaceState(null, "", REDIRECT_URI);
+    if (await accessToken()) play(id);
+    else { store.set(K.pending, id); show("login"); }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    keepAwake();
+    // zurück aus der Spotify-App: wartenden Song jetzt starten
+    if (waitingForDevice && current) setTimeout(() => play(current), 600);
+  });
+
+  // ---------- Start ----------
+  (async function init() {
+    if (!CLIENT_ID || /HIER/i.test(CLIENT_ID)) { show("setup"); return; }
+    const fromLink = trackId(location.hash);
+    if (fromLink) { store.set(K.pending, fromLink); history.replaceState(null, "", REDIRECT_URI + location.search); }
+    await handleRedirect();
+    const tok = await accessToken();
+    if (!tok) { show("login"); return; }
+    show("main");
+    updateDeviceLabel();
+    const pending = store.get(K.pending);
+    if (pending) { store.del(K.pending); play(pending); }
+  })();
+})();
+</script>
+</body>
+</html>
