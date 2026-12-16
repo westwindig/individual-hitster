@@ -770,12 +770,35 @@
     await stilleAuf(deviceId);
   }
   function zufallsStart() {
-    if (intro() || !laenge() || !dauer) return 0;
-    const max = dauer - laenge() - 3000;   // nicht bis ganz ans Songende
+    if (intro() || !dauer) return 0;
+    const max = laenge() ? dauer - laenge() - 3000 : Math.floor(dauer / 2);   // nicht bis ganz ans Songende
     return max > 0 ? Math.floor(Math.random() * max) : 0;
   }
   function spielenAb(devId, pos) {
     return api("PUT", "/me/player/play?device_id=" + encodeURIComponent(devId), { uris: ["spotify:track:" + current], position_ms: pos });
+  }
+  // Kontrolle kurz nach dem Start. Manche Spotify-Apps ignorieren die Startposition, und ohne
+  // Songlänge kennt die App keine zufällige Stelle. In beiden Fällen wird hier nachträglich gesprungen.
+  async function stellePruefen(pos, neuWaehlen) {
+    if (intro() && !pos) return;
+    const id = current, t0 = zeitAb;
+    await sleep(1000);
+    if (current !== id || paused || waitingForDevice) return;
+    try {
+      const r = await api("GET", "/me/player");
+      if (r.status !== 200) return;
+      const info = await r.json();
+      if (!info.item || info.item.id !== id) return;
+      let ziel = pos;
+      if (neuWaehlen && !dauer && info.item.duration_ms && !intro()) {   // Länge erst jetzt bekannt
+        dauer = info.item.duration_ms;
+        ziel = startPos = zufallsStart();
+      }
+      const soll = Math.round(ziel + (Date.now() - t0));
+      if (Math.abs((info.progress_ms || 0) - soll) < 4000) return;   // passt
+      const res = await api("PUT", "/me/player/seek?position_ms=" + soll + "&device_id=" + encodeURIComponent(deviceId));
+      if (res.ok) posAb = ziel;
+    } catch { /* dann eben von der aktuellen Stelle */ }
   }
   function laeuft() {
     paused = false;
@@ -807,13 +830,13 @@
     document.body.classList.remove("paused", "stuck", "vorbei");
     hint("hint-play", "");
     $("state").textContent = "Starte …";
-    document.body.classList.toggle("intro", intro() || !laenge());
+    document.body.classList.toggle("intro", intro());
     ringZeigen(1, laenge() ? String(laenge() / 1000) : "♪", laenge() ? "Sek." : "");
     $("toggle-label").textContent = "Pause";
     try {
       // Songlänge für den Zufallsstart holen (der Titel wird nirgends angezeigt)
       dauer = 0;
-      if (laenge() && !intro()) {
+      if (!intro()) {
         const t = await api("GET", "/tracks/" + encodeURIComponent(id));
         if (t.ok) dauer = (await t.json()).duration_ms || 0;
       }
@@ -832,6 +855,7 @@
       if (!res.ok) throw new Error(await errorText(res));
       deviceId = dev.id;
       laeuft();
+      stellePruefen(startPos, true);
       // Song wiederholen statt danach fremde Songs abzuspielen
       api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(dev.id)).catch(() => {});
     } catch (e) {
@@ -862,6 +886,7 @@
         paused = false; document.body.classList.remove("paused"); $("toggle-label").textContent = "Pause";
         posAb = pausePos; zeitAb = Date.now();
         startTimer();
+        stellePruefen(pausePos, false);
       } catch (e) {
         if (e instanceof AuthError) return logout();
         toast(e.message || "Fehler");
@@ -878,6 +903,7 @@
       if (res.status === 404) return play(current);
       if (!res.ok) throw new Error(await errorText(res));
       laeuft();
+      stellePruefen(startPos, neueStelle);
     } catch (e) {
       if (e instanceof AuthError) return logout();
       toast(e.message || "Fehler");
@@ -1006,7 +1032,7 @@
   // ---------- Einstellungen ----------
   function einstellungenAnwenden() {
     const l = laenge();
-    document.body.classList.toggle("intro", intro() || !l);   // "Andere Stelle" ergibt dann keinen Sinn
+    document.body.classList.toggle("intro", intro());   // „Andere Stelle“ ergibt dann keinen Sinn
     document.querySelectorAll("#seg-len button").forEach((b) => b.classList.toggle("sel", +b.dataset.v === l));
     document.querySelectorAll("#seg-start button").forEach((b) => b.classList.toggle("sel", b.dataset.v === (intro() ? "anfang" : "zufall")));
   }
