@@ -235,6 +235,11 @@
   .group .dev:last-of-type { margin-bottom: 0; }
   .group .link { margin-top: 6px; padding-left: 2px; }
   .sub.left { text-align: left; }
+  .dev.off { opacity: .7; border-style: dashed; }
+  .dev.off small { color: var(--pink); }
+  .dev-hint { margin: 10px 2px 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+  .dev-hint .row { justify-content: flex-start; margin-top: 10px; }
+  .btn-small { padding: 9px 16px; font-size: .88rem; }
 
   details.rule { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
   details.rule summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; align-items: center; gap: 12px; }
@@ -485,7 +490,7 @@
   const REDIRECT_URI = location.origin + location.pathname.replace(/index\.html$/, "");
   const SCOPES = "user-read-playback-state user-modify-playback-state";
   const API = "https://api.spotify.com/v1";
-  const K = { token: "sz_token", device: "sz_device", verifier: "sz_verifier", state: "sz_state", pending: "sz_pending",
+  const K = { token: "sz_token", device: "sz_device", devName: "sz_device_name", verifier: "sz_verifier", state: "sz_state", pending: "sz_pending",
               len: "sz_len", start: "sz_start" };
 
   // ---------- kleine Helfer ----------
@@ -653,23 +658,73 @@
     try { list = await devices(); }
     catch (e) { if (e instanceof AuthError) return logout(); box.innerHTML = "<p class='sub left'>" + esc(e.message) + "</p>"; return; }
     const saved = store.get(K.device) || "";
+    const online = list.find((d) => d.id === saved);
+    if (online) store.set(K.devName, online.name);
     const items = [{ id: "", name: "Automatisch", type: "aktives Gerät" }, ...list];
+    // Das gewählte Gerät bleibt gewählt, auch wenn es gerade nicht in Spotifys Liste steht
+    if (saved && !online) items.push({ id: saved, name: store.get(K.devName) || "Gewähltes Gerät", type: "nicht verbunden", offline: true });
     box.innerHTML = "";
     items.forEach((d) => {
       const b = document.createElement("button");
-      b.className = "dev" + (d.id === saved ? " sel" : "");
+      b.className = "dev" + (d.id === saved ? " sel" : "") + (d.offline ? " off" : "");
       b.innerHTML = "<span>" + esc(d.name) + "</span><small>" + esc(d.type || "") + "</small>";
       b.onclick = () => {
-        if (d.id) store.set(K.device, d.id); else store.del(K.device);
+        if (d.id) { store.set(K.device, d.id); store.set(K.devName, d.name); }
+        else { store.del(K.device); store.del(K.devName); }
         box.querySelectorAll(".dev").forEach((x) => x.classList.toggle("sel", x === b));
+        if (!d.offline) wachHalten(d.id || null);
       };
       box.appendChild(b);
     });
-    if (!list.length) {
-      const p = document.createElement("p");
-      p.className = "sub left small";
-      p.textContent = "Gerade ist kein Spotify-Gerät online. Öffne kurz die Spotify-App und such dann neu.";
+    if (!list.length || (saved && !online)) {
+      const p = document.createElement("div");
+      p.className = "dev-hint";
+      p.innerHTML = "Ein Handy steht hier nur, solange Spotify darauf läuft. Öffne kurz die Spotify-App und komm zurück, " +
+        "dann hält die App die Verbindung, bis ihr fertig seid." +
+        "<div class='row'><a class='btn btn-spotify btn-small' href='spotify:'>Spotify öffnen</a></div>";
       box.appendChild(p);
+    }
+  }
+
+  // Ein iPhone fällt wenige Sekunden nach dem Pausieren aus Spotifys Geräteliste, wenn die Spotify-App
+  // im Hintergrund ist. Deshalb läuft zwischen den Songs ein stiller Track in Dauerschleife statt einer
+  // echten Pause. So bleibt das Handy verbunden und die nächste Karte startet sofort.
+  const STILLE = String(CFG.stille || "5XSKC4d0y0DfcGbvDOiL93").trim();
+  async function stilleAuf(devId) {
+    if (!devId) return false;
+    try {
+      const res = await api("PUT", "/me/player/play?device_id=" + encodeURIComponent(devId), { uris: ["spotify:track:" + STILLE] });
+      if (res.ok) {
+        api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(devId)).catch(() => {});
+        return true;
+      }
+      if (res.status === 404) return false;   // Gerät ist schon weg
+      // stiller Track nicht abspielbar: dann eben normal pausieren
+      const p = await api("PUT", "/me/player/pause?device_id=" + encodeURIComponent(devId));
+      return p.ok;
+    } catch (e) {
+      if (e instanceof AuthError) logout();
+      return false;
+    }
+  }
+  // Gerät festhalten, solange es erreichbar ist, z. B. direkt nach der Rückkehr aus der Spotify-App.
+  // Läuft schon Musik, wird nichts angefasst.
+  let haltenAktiv = false;
+  async function wachHalten(devId) {
+    if (haltenAktiv || !document.body.classList.contains("tabs") || (current && !paused) || waitingForDevice) return;
+    haltenAktiv = true;
+    try {
+      const st = await api("GET", "/me/player");
+      if (st.status === 200) {
+        const info = await st.json().catch(() => ({}));
+        if (info.is_playing && (!devId || (info.device && info.device.id === devId))) return;
+      }
+      const dev = devId ? (await devices()).find((d) => d.id === devId) : await chooseDevice();
+      if (dev && (await stilleAuf(dev.id))) deviceId = dev.id;
+    } catch (e) {
+      if (e instanceof AuthError) logout();
+    } finally {
+      haltenAktiv = false;
     }
   }
 
@@ -679,6 +734,7 @@
   function intro() { return store.get(K.start) === "anfang"; }
   let current = null, deviceId = null, paused = false, waitingForDevice = false;
   let dauer = 0, startPos = 0, rest = 0, endeUm = 0, endeTimer = null, anzeigeTimer = null;
+  let posAb = 0, zeitAb = 0, pausePos = 0;   // wo im Song wir gerade sind, fürs Weiterspielen nach Pause
 
   function stopTimer() {
     clearTimeout(endeTimer); clearInterval(anzeigeTimer);
@@ -711,7 +767,7 @@
     $("state").textContent = "Zeit um! Jetzt einsortieren.";
     ringZeigen(0, "0", "Sek.");
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
-    await control("PUT", "/me/player/pause");
+    await stilleAuf(deviceId);
   }
   function zufallsStart() {
     if (intro() || !laenge() || !dauer) return 0;
@@ -726,6 +782,7 @@
     document.body.classList.remove("paused", "vorbei");
     $("toggle-label").textContent = "Pause";
     rest = laenge();
+    posAb = startPos; zeitAb = Date.now();
     startTimer();
   }
 
@@ -786,32 +843,28 @@
     }
   }
 
-  async function control(method, path, okText) {
-    try {
-      const q = (path.includes("?") ? "&" : "?") + (deviceId ? "device_id=" + encodeURIComponent(deviceId) : "");
-      const res = await api(method, path + (deviceId ? q : ""));
-      if (!res.ok) throw new Error(await errorText(res));
-      if (okText) $("state").textContent = okText;
-      return true;
-    } catch (e) {
-      if (e instanceof AuthError) return logout();
-      toast(e.message || "Fehler");
-      return false;
-    }
-  }
   async function toggle() {
     if (waitingForDevice || !current) return;
     if (!paused) {
       const merk = Math.max(0, endeUm - Date.now());
+      const pos = posAb + (Date.now() - zeitAb);
       stopTimer();
-      if (await control("PUT", "/me/player/pause", "Pausiert")) {
-        rest = merk;
+      if (await stilleAuf(deviceId)) {
+        rest = merk; pausePos = pos;
         paused = true; document.body.classList.add("paused"); $("toggle-label").textContent = "Weiter";
+        $("state").textContent = "Pausiert";
       } else { rest = merk; startTimer(); }
     } else {
-      if (await control("PUT", "/me/player/play")) {
+      try {
+        const res = await spielenAb(deviceId, pausePos);
+        if (res.status === 404) return noDeviceHint();
+        if (!res.ok) throw new Error(await errorText(res));
         paused = false; document.body.classList.remove("paused"); $("toggle-label").textContent = "Pause";
+        posAb = pausePos; zeitAb = Date.now();
         startTimer();
+      } catch (e) {
+        if (e instanceof AuthError) return logout();
+        toast(e.message || "Fehler");
       }
     }
   }
@@ -944,7 +997,10 @@
     if (document.visibilityState !== "visible") return;
     keepAwake();
     // zurück aus der Spotify-App: wartenden Song jetzt starten
-    if (waitingForDevice && current) setTimeout(() => play(current), 600);
+    if (waitingForDevice && current) { setTimeout(() => play(current), 600); return; }
+    // sonst das Handy gleich festhalten, bevor es wieder aus Spotifys Liste fällt
+    wachHalten();
+    if ($("s-einstellungen").classList.contains("on")) setTimeout(geraeteZeigen, 500);
   });
 
   // ---------- Einstellungen ----------
@@ -969,6 +1025,7 @@
     show("main");
     const pending = store.get(K.pending);
     if (pending) { store.del(K.pending); play(pending); }
+    else wachHalten();
   })();
 })();
 </script>
