@@ -50,17 +50,6 @@
     display: flex;
     flex-direction: column;
   }
-  .top { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
-  .logo {
-    position: relative; width: 26px; height: 26px; border-radius: 50%; flex: none;
-    background: repeating-radial-gradient(circle, #2c2554 0 1.3px, #141029 1.3px 2.6px);
-    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 16px rgba(255,79,163,.45);
-  }
-  .logo::after {
-    content: ""; position: absolute; inset: 30%; border-radius: 50%;
-    background: radial-gradient(circle, #0c0a1a 0 20%, transparent 22%), var(--grad);
-  }
-  h1 { font-weight: 700; font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
   .sub { text-align: center; color: var(--muted); margin: 0; font-size: .92rem; line-height: 1.45; }
   .sub.small { font-size: .8rem; }
   .screen { display: none; flex: 1; flex-direction: column; }
@@ -134,13 +123,6 @@
     50% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 70px rgba(0,0,0,.55), 0 0 95px rgba(255,79,163,.34); }
   }
 
-  .chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-  .pill {
-    background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 500; font-size: .85rem;
-    padding: 9px 14px; gap: 7px; max-width: 100%;
-  }
-  .pill svg { width: 16px; height: 16px; color: var(--cyan); flex: none; }
-  .pill b { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; display: inline-block; vertical-align: bottom; }
 
   /* Song läuft: Platte mit Countdown-Ring */
   .player { position: relative; width: min(68vw, 264px); aspect-ratio: 1; display: grid; place-items: center; }
@@ -215,20 +197,9 @@
   .scan-ui { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 14px; }
   .scan-ui p { margin: 0; color: #fff; background: rgba(10,8,25,.72); padding: 10px 16px; border-radius: 999px; font-size: .92rem; }
 
-  /* Bottom-Sheets: Geräte und Einstellungen */
-  .sheetwrap { position: fixed; inset: 0; background: rgba(5,4,15,.6); display: none; z-index: 20; align-items: flex-end; justify-content: center; }
-  .sheetwrap.on { display: flex; }
-  .sheet-box {
-    width: 100%; max-width: 480px; background: var(--sheet); border-top: 1px solid var(--line);
-    border-radius: 24px 24px 0 0; padding: 10px 18px max(20px, env(safe-area-inset-bottom)); animation: hoch .25s ease;
-  }
-  .sheet-box::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); margin: 0 auto 14px; }
-  @keyframes hoch { from { transform: translateY(40px); opacity: .4; } }
-  .sheet-box h2 { margin: 0 0 12px; font-size: 1.1rem; }
   .dev { width: 100%; justify-content: space-between; background: var(--card); color: var(--text); margin-bottom: 8px; border-radius: 14px; font-weight: 500; border: 1px solid var(--line); }
   .dev.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
   .dev small { color: var(--muted); }
-  .lbl { margin: 16px 0 8px; color: var(--muted); font-size: .85rem; }
   .seg { display: flex; gap: 4px; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
   .seg button { flex: 1; background: transparent; color: var(--muted); border-radius: 10px; padding: 10px 4px; font-size: .84rem; font-weight: 500; }
   .seg button.sel { background: var(--grad); color: #fff; font-weight: 700; }
@@ -249,144 +220,34 @@
   }
   body.tabs .tabbar { display: flex; }
   .tabbar-in { display: flex; width: 100%; max-width: 480px; }
-  .tab { position: relative; flex: 1; flex-direction: column; gap: 3px; background: none; color: var(--muted); padding: 6px 4px; font-size: .72rem; font-weight: 500; border-radius: 14px; }
-  .tab svg { width: 24px; height: 24px; transition: color .15s, filter .15s; }
+  .tab { flex: 1; flex-direction: column; gap: 3px; background: none; color: var(--muted); padding: 6px 4px; font-size: .72rem; font-weight: 500; border-radius: 14px; }
+  .tab svg { width: 24px; height: 24px; }
   .tab.on { color: var(--text); font-weight: 700; }
-  .tab.on svg { color: var(--pink); filter: drop-shadow(0 0 7px rgba(255,79,163,.65)); }
-  .tab.live::after { content: ""; position: absolute; top: 5px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .tab.on svg { color: var(--pink); }
   body.tabs main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   body.tabs #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
 
-  /* Chip */
-  .chip {
-    display: inline-block; width: 1.05em; height: 1.05em; border-radius: 50%; flex: none; vertical-align: -.17em;
-    background: radial-gradient(circle, var(--yellow) 0 40%, rgba(255,255,255,.95) 41% 47%, var(--yellow) 48%);
-    border: 2px dashed rgba(255,255,255,.85); box-shadow: 0 0 8px rgba(255,210,63,.45);
-  }
-  .ico-chip { display: none; font-size: 1.25rem; }
-  .pk-cta .ico-qr { display: none; }
-  .pk-cta .ico-chip { display: inline-block; }
-  .cta.pk-cta { background: var(--grad); color: #fff; }
-
-  /* Jahr-Poker */
-  .pk, .rules { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
-  .pk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .pk h2, .rules h2 { margin: 2px 0 0; font-size: 1.55rem; letter-spacing: -.01em; line-height: 1.15; }
-  .pk h2 span, .rules h2 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .kicker { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  /* Einstellungen und Anleitungen */
+  .page { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
+  .page h2 { margin: 0 0 4px; font-size: 1.5rem; letter-spacing: -.01em; }
+  .group { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px 14px 16px; }
+  .group h3 { margin: 0 0 10px 2px; font-size: .95rem; }
+  .group .dev:last-of-type { margin-bottom: 0; }
+  .group .link { margin-top: 6px; padding-left: 2px; }
   .sub.left { text-align: left; }
-  .c { text-align: center; }
-  .small { font-size: .8rem; }
-  .pot { display: flex; align-items: center; gap: 10px; background: rgba(255,210,63,.10); border: 1px solid rgba(255,210,63,.35); border-radius: 16px; padding: 8px 14px 8px 12px; }
-  .pot .chip { font-size: 1.6rem; }
-  .pot b { display: block; font-size: 1.35rem; line-height: 1; }
-  .pot small { color: var(--muted); font-size: .68rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
-  .lbl.first { margin-top: 0; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .nrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-  .nrow .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
-  .txt { font: inherit; width: 100%; min-width: 0; background: rgba(0,0,0,.22); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 1rem; outline: none; }
-  .txt:focus, .yr:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,79,163,.22); }
-  .x { background: none; color: var(--muted); padding: 6px 8px; font-size: 1rem; font-weight: 500; }
-  .x:disabled { opacity: .25; }
-  .btn-small { padding: 9px 16px; font-size: .88rem; }
-  .stepper { display: flex; align-items: center; gap: 8px; }
-  .stepper button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--card); color: var(--text); border: 1px solid var(--line); font-size: 1.3rem; }
-  .stepper b { min-width: 40px; text-align: center; font-size: 1.2rem; }
 
-  .ph {
-    background: linear-gradient(160deg, rgba(140,108,255,.17), rgba(255,79,163,.07));
-    border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
-  }
-  .ph h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-  .ph p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
-  .ph .cta { align-self: center; }
-  .ph .btn-ghost { align-self: center; }
-  .ph .lbl { margin: 4px 0 0; }
-  .who { display: flex; align-items: center; gap: 12px; }
-  .who p { margin-top: 2px; }
-  .handoff { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
-  .handoff h3 { font-size: 1.35rem; margin-top: 6px; }
-  .jahr-gross { font-size: 3rem; font-weight: 700; text-align: center; line-height: 1; letter-spacing: .03em;
-    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .gold-t { color: var(--yellow) !important; font-weight: 700; }
-  .ph p.c { text-align: center; }
-
-  .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; color: #16132B; flex: none; }
-  .av.lg { width: 46px; height: 46px; font-size: 1.15rem; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
-  .av.xl { width: 78px; height: 78px; font-size: 2rem; box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 40px rgba(255,79,163,.35); }
-
-  .pl { display: flex; flex-direction: column; gap: 6px; }
-  .p, .rk { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid transparent; }
-  .p.an { border-color: rgba(255,79,163,.55); background: rgba(255,79,163,.09); }
-  .p.win { border-color: rgba(91,228,155,.6); background: rgba(91,228,155,.10); }
-  .p.raus, .p.weg { opacity: .45; }
-  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .nm small { display: block; color: var(--muted); font-size: .72rem; }
-  .cnt { font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .plus { color: #5BE49B; font-size: .82rem; }
-  .minus { color: var(--pink); font-size: .82rem; }
-
-  .bets { display: flex; gap: 10px; }
-  .bets button { flex: 1; flex-direction: column; gap: 0; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 16px; padding: 10px 6px; font-size: 1.5rem; line-height: 1.1; }
-  .bets button.sel { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(255,79,163,.3); }
-  .bets small { font-size: .7rem; font-weight: 500; opacity: .8; }
-  .bets button:disabled { opacity: .25; }
-  .dec { display: flex; align-items: center; gap: 10px; }
-  .seg.sm { flex: none; padding: 3px; border-radius: 12px; }
-  .seg.sm button { padding: 9px 11px; font-size: .8rem; flex: none; }
-  .seg button.gold.sel { background: var(--yellow); color: #16132B; }
-  .yr {
-    font: inherit; font-weight: 700; font-size: 2.6rem; text-align: center; letter-spacing: .1em; width: 100%;
-    background: rgba(0,0,0,.28); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 10px; outline: none;
-  }
-  .yr::placeholder { color: rgba(255,255,255,.18); letter-spacing: .05em; }
-
-  .tl { display: flex; flex-direction: column; gap: 5px; }
-  .tl > div { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(0,0,0,.2); font-size: .92rem; }
-  .tl .w { background: rgba(91,228,155,.13); box-shadow: inset 0 0 0 1px rgba(91,228,155,.5); }
-  .tl .f { opacity: .5; }
-  .tl .d { color: var(--muted); font-size: .8rem; min-width: 52px; text-align: right; }
-  .rank { display: flex; flex-direction: column; gap: 6px; }
-  .rk.gold { border-color: rgba(255,210,63,.6); background: rgba(255,210,63,.10); }
-  .rk .nr { width: 22px; color: var(--muted); }
-  .trophy { font-size: 3rem; text-align: center; line-height: 1; filter: drop-shadow(0 0 18px rgba(255,210,63,.55)); }
-  .link.warn { color: var(--pink); font-weight: 700; }
-
-  /* Mini-Player im Poker */
-  .mini { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 16px; }
-  .mini[hidden] { display: none; }
-  .mini .ms { flex: 1; display: flex; flex-direction: column; min-width: 0; }
-  .mini .ms b { font-size: 1rem; line-height: 1.2; }
-  .mini .ms small { color: var(--muted); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mini button { width: 42px; height: 42px; padding: 0; border-radius: 50%; background: var(--card); color: var(--text); border: 1px solid var(--line); }
-  .mini button.pp { background: var(--grad); color: #fff; border: 0; }
-  .mini svg { width: 18px; height: 18px; }
-  .mi-play { display: none; }
-  .paused .mi-play { display: block; }
-  .paused .mi-pause { display: none; }
-  .stuck .mini button { opacity: .3; pointer-events: none; }
-
-  /* Spielmodi */
-  details.rule { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; scroll-margin-top: 16px; }
-  details.rule[open] { background: rgba(255,255,255,.075); }
-  details.rule summary { list-style: none; cursor: pointer; padding: 14px 14px 14px 14px; display: flex; align-items: center; gap: 12px; }
+  details.rule { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  details.rule summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; align-items: center; gap: 12px; }
   details.rule summary::-webkit-details-marker { display: none; }
-  details.rule summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .2s; margin-right: 6px; }
-  details.rule[open] summary::after { transform: rotate(45deg); }
-  .ri { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; }
-  .ri svg { width: 22px; height: 22px; }
+  details.rule summary::after { content: ""; margin-left: auto; width: 8px; height: 8px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform .2s; margin-right: 4px; }
+  details.rule[open] summary::after { transform: rotate(-135deg); }
   summary b { display: block; font-size: 1rem; }
-  summary small { color: var(--muted); font-size: .78rem; }
+  summary small { color: var(--muted); font-size: .8rem; }
   .rule-body { padding: 0 16px 16px; color: #DCD8F5; font-size: .9rem; line-height: 1.55; }
   .rule-body ol, .rule-body ul { padding-left: 20px; margin: 4px 0 8px; }
   .rule-body li { margin: 5px 0; }
-  .rule-body li::marker { color: var(--pink); font-weight: 700; }
-  .rule-body .rh { margin: 12px 0 2px; font-weight: 700; color: var(--text); font-size: .85rem; }
+  .rule-body .rh { margin: 12px 0 2px; font-weight: 700; color: var(--text); }
   .rule-body p { margin: 6px 0; }
-  .rule-body .row { justify-content: flex-start; margin-top: 12px; }
-  .rule-body .tip { background: rgba(41,211,242,.08); border: 1px solid rgba(41,211,242,.28); border-radius: 12px; padding: 9px 12px; color: var(--text); font-size: .84rem; }
 </style>
 </head>
 <body>
@@ -423,20 +284,7 @@
           <b>Karte<br>scannen</b>
         </span>
       </button>
-      <div class="chips">
-        <button class="pill" id="b-device" aria-label="Wiedergabegerät wählen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-          <b id="dev-name">automatisch</b> ▾
-        </button>
-        <button class="pill" id="b-settings" aria-label="Einstellungen">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
-          <b id="set-name">30 s · zufällige Stelle</b>
-        </button>
-      </div>
       <div class="hint" id="hint-main"></div>
-    </div>
-    <div class="foot">
-      <button class="link" id="b-logout">Abmelden</button>
     </div>
   </section>
 
@@ -474,9 +322,8 @@
       </div>
       <div class="hint" id="hint-play"></div>
       <button class="cta" id="b-next">
-        <svg class="ico-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
-        <i class="chip ico-chip" aria-hidden="true"></i>
-        <span id="cta-text">Nächste Karte scannen</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
+        Nächste Karte scannen
       </button>
     </div>
     <div class="foot">
@@ -484,33 +331,39 @@
     </div>
   </section>
 
-  <!-- Jahr-Poker -->
-  <section class="screen" id="s-poker">
-    <div class="pk">
-      <div class="mini" id="mini" hidden>
-        <span class="ms"><b id="mini-sek"></b><small id="mini-state"></small></span>
-        <button id="mini-restart" aria-label="Nochmal von vorn">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        </button>
-        <button class="pp" id="mini-toggle" aria-label="Pause oder weiter">
-          <svg class="mi-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
-          <svg class="mi-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2Z"/></svg>
-        </button>
+  <!-- Einstellungen -->
+  <section class="screen" id="s-einstellungen">
+    <div class="page">
+      <h2>Einstellungen</h2>
+      <div class="group">
+        <h3>Wo läuft die Musik?</h3>
+        <div id="dev-list"></div>
+        <button class="link" id="b-dev-reload">Geräte neu suchen</button>
       </div>
-      <div id="pk-root" class="pk"></div>
+      <div class="group">
+        <h3>Wie lange läuft ein Song?</h3>
+        <div class="seg" id="seg-len">
+          <button data-v="15000">15 s</button><button data-v="30000">30 s</button><button data-v="60000">60 s</button><button data-v="0">Ganz</button>
+        </div>
+      </div>
+      <div class="group">
+        <h3>Wo startet der Song?</h3>
+        <div class="seg" id="seg-start">
+          <button data-v="zufall">Zufällige Stelle</button><button data-v="anfang">Von Anfang</button>
+        </div>
+        <p class="seg-hint">„Von Anfang“ passt zum Intro-Duell.</p>
+      </div>
+      <div class="foot"><button class="link" id="b-logout">Von Spotify abmelden</button></div>
     </div>
   </section>
 
-  <!-- Spielmodi -->
-  <section class="screen" id="s-regeln">
-    <div class="rules">
-      <div class="pk-head"><div><p class="kicker">Spielmodi</p><h2>So könnt ihr <span>spielen</span></h2></div></div>
+  <!-- Anleitungen -->
+  <section class="screen" id="s-anleitungen">
+    <div class="page">
+      <h2>Anleitungen</h2>
 
-      <details class="rule" id="r-klassisch">
-        <summary>
-          <span class="ri" style="background:rgba(41,211,242,.15);color:#29D3F2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h20"/><circle cx="6" cy="12" r="2.6" fill="#16132B"/><circle cx="12" cy="12" r="2.6" fill="#16132B"/><circle cx="18" cy="12" r="2.6" fill="currentColor"/></svg></span>
-          <span><b>Klassisch</b><small>Wie das Original · ab 2 Personen</small></span>
-        </summary>
+      <details class="rule">
+        <summary><span><b>Klassisch</b><small>Wie im Original, ab 2 Personen</small></span></summary>
         <div class="rule-body">
           <ol>
             <li>Jeder legt eine Startkarte mit dem Jahr nach oben vor sich und bekommt 2 Chips.</li>
@@ -520,88 +373,72 @@
           </ol>
           <p class="rh">Chips</p>
           <ul>
-            <li>Interpret und Titel richtig genannt: +1 Chip.</li>
+            <li>Interpret und Titel richtig genannt: 1 Chip dazu.</li>
             <li>1 Chip: Song überspringen und die nächste Karte scannen.</li>
-            <li>1 Chip: „Hitster!“ rufen, wenn jemand falsch liegt, und die Stelle nennen, an die die Karte gehört. Stimmt das, bekommst du die Karte.</li>
+            <li>1 Chip: „Hitster!“ rufen, wenn jemand falsch liegt, und sagen, wo die Karte hingehört. Stimmt das, bekommst du die Karte.</li>
             <li>3 Chips: die oberste Karte ohne Raten direkt in den eigenen Zeitstrahl legen.</li>
           </ul>
-          <div class="row"><button class="btn-ghost btn-small" data-act="set-standard">30 s · zufällige Stelle einstellen</button></div>
         </div>
       </details>
 
-      <details class="rule" id="r-poker">
-        <summary>
-          <span class="ri" style="background:rgba(255,210,63,.15);color:#FFD23F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
-          <span><b>Jahr-Poker</b><small>Schätzen und bluffen · 2 bis 8 Personen</small></span>
-        </summary>
+      <details class="rule">
+        <summary><span><b>Jahr-Poker</b><small>2 bis 8 Personen, mit Zettel und Stift</small></span></summary>
         <div class="rule-body">
-          <p>Jeder startet mit 5 Chips. Die App zählt mit und sagt, wer dran ist.</p>
           <ol>
-            <li>Wer ansagt, scannt die Karte. Alle hören zu.</li>
-            <li>Jeder tippt geheim ein Jahr: im Handy, das reihum geht, oder auf einem Zettel.</li>
-            <li>Der Ansager setzt 1 bis 3 Chips. Reihum entscheiden die anderen: mitgehen mit dem gleichen Einsatz oder aussteigen, das kostet nichts.</li>
-            <li>Karte umdrehen. Wer von den Verbliebenen am nächsten dran ist, bekommt alle Chips aus der Mitte. Genau richtig bringt 1 Chip extra.</li>
+            <li>Jeder bekommt gleich viele Chips, zum Beispiel 5.</li>
+            <li>Einer sagt an und scannt die Karte. Der Ansager wechselt jede Runde reihum.</li>
+            <li>Alle hören zu und schreiben geheim ein Jahr auf.</li>
+            <li>Der Ansager legt 1 bis 3 Chips in die Mitte. Reihum legen die anderen gleich viele dazu oder steigen aus. Aussteigen kostet nichts.</li>
+            <li>Karte umdrehen, Zettel aufdecken. Wer von denen, die noch dabei sind, am nächsten dran ist, bekommt alle Chips aus der Mitte. Wer das Jahr genau trifft, bekommt 1 Chip extra aus der Schachtel.</li>
           </ol>
           <p class="rh">Sonderfälle</p>
           <ul>
-            <li>Gleichstand: Die Mitte wird geteilt. Was nicht aufgeht, bleibt für die nächste Runde liegen.</li>
+            <li>Gleichstand: Die Mitte wird geteilt. Was übrig bleibt, bleibt für die nächste Runde liegen.</li>
             <li>Steigen alle anderen aus, bekommt der Ansager die Mitte.</li>
-            <li>Weniger Chips als der Einsatz? Dann gehst du mit allem mit, was du hast, und kannst trotzdem die ganze Mitte gewinnen.</li>
-            <li>Wer keine Chips mehr hat, ist raus. Der Ansager wechselt jede Runde.</li>
+            <li>Wer weniger Chips hat als den Einsatz, geht mit allen restlichen mit und kann trotzdem die ganze Mitte gewinnen.</li>
+            <li>Wer keine Chips mehr hat, ist raus.</li>
           </ul>
-          <p>Nach 15 Runden gewinnt, wer die meisten Chips hat. Chips und Runden könnt ihr vor dem Spiel ändern.</p>
-          <p class="tip">Eure Hitster-Chips könnt ihr dabei echt in die Mitte schieben. Gezählt wird in der App.</p>
-          <div class="row"><button class="btn-ghost btn-small" data-act="zu-poker">Jahr-Poker starten</button></div>
+          <p>Nach 15 Karten gewinnt, wer die meisten Chips hat.</p>
         </div>
       </details>
 
-      <details class="rule" id="r-intro">
-        <summary>
-          <span class="ri" style="background:rgba(255,79,163,.15);color:#FF4FA3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
-          <span><b>Intro-Duell</b><small>Wer erkennt’s zuerst? · ab 2 Personen</small></span>
-        </summary>
+      <details class="rule">
+        <summary><span><b>Intro-Duell</b><small>Ab 2 Personen</small></span></summary>
         <div class="rule-body">
           <ol>
-            <li>Stellt die App auf 15 Sekunden und „Von Anfang“ (Knopf unten). Jeder startet mit 2 Chips.</li>
+            <li>In den Einstellungen 15 s und „Von Anfang“ wählen. Jeder startet mit 2 Chips.</li>
             <li>Einer scannt, alle hören. Wer zuerst Titel oder Interpret richtig ruft, bekommt die Karte und legt sie in seinen Zeitstrahl. Liegt sie falsch, kommt sie weg.</li>
-            <li>Titel und Interpret beide richtig: +1 Chip.</li>
+            <li>Titel und Interpret beide richtig: 1 Chip dazu.</li>
             <li>Falsch gerufen kostet 1 Chip. Wer keine Chips hat, darf beim nächsten Song nicht rufen.</li>
             <li>Wer zuerst 10 Karten hat, gewinnt.</li>
           </ol>
-          <div class="row"><button class="btn-ghost btn-small" data-act="set-intro">15 s · von Anfang einstellen</button></div>
         </div>
       </details>
 
-      <details class="rule" id="r-koop">
-        <summary>
-          <span class="ri" style="background:rgba(91,228,155,.15);color:#5BE49B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg></span>
-          <span><b>Gemeinsam gegen die Zeit</b><small>Kooperativ · ab 1 Person</small></span>
-        </summary>
+      <details class="rule">
+        <summary><span><b>Gemeinsam gegen die Zeit</b><small>Zusammen spielen, ab 1 Person</small></span></summary>
         <div class="rule-body">
           <ol>
             <li>Ihr baut zusammen einen Zeitstrahl und beratet euch bei jeder Karte.</li>
             <li>Ihr startet mit 3 Chips als Leben.</li>
             <li>Karte falsch einsortiert: 1 Chip weg, die Karte auch.</li>
             <li>Interpret und Titel richtig: 1 Chip zurück, höchstens bis 5.</li>
-            <li>Sind alle Chips weg, zählt ihr die Karten im Zeitstrahl. Das ist euer Rekord, den ihr beim nächsten Mal schlagen wollt.</li>
+            <li>Sind alle Chips weg, zählt ihr die Karten im Zeitstrahl. Das ist euer Rekord für das nächste Mal.</li>
           </ol>
         </div>
       </details>
 
-      <details class="rule" id="r-sammler">
-        <summary>
-          <span class="ri" style="background:rgba(140,108,255,.18);color:#B19BFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
-          <span><b>Jahrzehnt-Sammler</b><small>Farben sammeln · 2 bis 6 Personen</small></span>
-        </summary>
+      <details class="rule">
+        <summary><span><b>Jahrzehnt-Sammler</b><small>2 bis 6 Personen</small></span></summary>
         <div class="rule-body">
-          <p>Ziel: als Erster eine Karte in jeder Jahrzehnt-Farbe vor sich liegen haben, von den 60ern bis zu den 20ern. Das sind 7 Farben.</p>
+          <p>Wer zuerst von jedem Jahrzehnt zwischen den 60ern und den 20ern eine Karte vor sich liegen hat, gewinnt. Die Farbe auf der Rückseite zeigt das Jahrzehnt.</p>
           <ol>
             <li>Wer dran ist, scannt, hört und sagt das Jahrzehnt an.</li>
             <li>Richtig: Karte behalten. Falsch: Die anderen dürfen reihum raten, wer zuerst richtig liegt, bekommt sie.</li>
             <li>Eine doppelte Farbe kannst du gegen 1 Chip tauschen. Die Karte geht zurück in die Schachtel.</li>
             <li>Für 3 Chips nimmst du einem Mitspieler eine Farbe ab, die dir noch fehlt.</li>
           </ol>
-          <p>Die seltenen Karten aus den 50ern sind Joker und zählen für jede Farbe.</p>
+          <p>Die wenigen Karten aus den 50ern zählen als Joker für jedes Jahrzehnt.</p>
         </div>
       </details>
     </div>
@@ -615,13 +452,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" opacity=".45"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
       <span>Spielen</span>
     </button>
-    <button class="tab" data-tab="poker">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
-      <span>Jahr-Poker</span>
+    <button class="tab" data-tab="einstellungen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+      <span>Einstellungen</span>
     </button>
-    <button class="tab" data-tab="regeln">
+    <button class="tab" data-tab="anleitungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 8h7M9 11.5h5"/></svg>
-      <span>Spielmodi</span>
+      <span>Anleitungen</span>
     </button>
   </div>
 </nav>
@@ -633,32 +470,6 @@
   <div class="scan-ui">
     <p>QR-Code der Karte in den Rahmen halten</p>
     <button class="btn-ghost" id="b-cancel" style="background:rgba(10,8,25,.72);color:#fff">Abbrechen</button>
-  </div>
-</div>
-
-<!-- Geräteauswahl -->
-<div id="sheet" class="sheetwrap">
-  <div class="sheet-box">
-    <h2>Wo soll die Musik laufen?</h2>
-    <div id="dev-list"></div>
-    <div class="row" style="margin-top:6px"><button class="btn-ghost" id="b-sheet-close">Fertig</button></div>
-  </div>
-</div>
-
-<!-- Einstellungen -->
-<div id="settings" class="sheetwrap">
-  <div class="sheet-box">
-    <h2>Einstellungen</h2>
-    <p class="lbl">Wie lange läuft ein Song?</p>
-    <div class="seg" id="seg-len">
-      <button data-v="15000">15 s</button><button data-v="30000">30 s</button><button data-v="60000">60 s</button><button data-v="0">Ganz</button>
-    </div>
-    <p class="lbl">Wo startet der Song?</p>
-    <div class="seg" id="seg-start">
-      <button data-v="zufall">Zufällige Stelle</button><button data-v="anfang">Von Anfang</button>
-    </div>
-    <p class="seg-hint">„Von Anfang“ ist gut fürs Intro-Raten: Wer den Song nach den ersten Sekunden erkennt, gewinnt.</p>
-    <div class="row" style="margin-top:14px"><button class="btn-ghost" id="b-settings-close">Fertig</button></div>
   </div>
 </div>
 
@@ -693,25 +504,15 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("on"), ms);
   }
-  let P = null;              // laufendes Jahr-Poker-Spiel
-  let musikScreen = "main";  // wohin der Spielen-Tab zurückführt
-  const TAB_VON = { main: "spielen", play: "spielen", poker: "poker", regeln: "regeln" };
+  let musikScreen = "main";   // wohin der Spielen-Tab zurückführt
+  const TAB_VON = { main: "spielen", play: "spielen", einstellungen: "einstellungen", anleitungen: "anleitungen" };
   function show(name) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
-    if (name === "main" || name === "play") musikScreen = name;
-    if (name === "main" || name === "play" || name === "poker") keepAwake();
+    if (name === "main" || name === "play") { musikScreen = name; keepAwake(); }
     const tab = TAB_VON[name];
     document.body.classList.toggle("tabs", !!tab);
     document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === tab));
-    if (name === "play") ctaAktualisieren();
-    if (name === "poker") pokerRender();
-    tabPunkt();
     window.scrollTo(0, 0);
-  }
-  function status(text) {
-    $("state").textContent = text;
-    const m = $("mini-state");
-    if (m) m.textContent = text;
   }
   function hint(where, html) {
     const h = $(where);
@@ -722,6 +523,8 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
+  // Reste der kurzzeitigen Jahr-Poker-Version aufräumen
+  store.del("sz_poker"); store.del("sz_poker_setup");
 
   // ---------- Bildschirm anlassen ----------
   let wakeLock = null;
@@ -843,44 +646,35 @@
     return list.find((d) => d.id === saved) || list.find((d) => d.is_active) ||
       list.find((d) => d.type === "Smartphone") || list[0] || null;
   }
-  async function updateDeviceLabel() {
-    const saved = store.get(K.device);
-    if (!saved) { $("dev-name").textContent = "automatisch"; return; }
-    try {
-      const d = (await devices()).find((x) => x.id === saved);
-      $("dev-name").textContent = d ? d.name : "automatisch";
-    } catch { /* egal */ }
-  }
-  async function openDeviceSheet() {
+  async function geraeteZeigen() {
     const box = $("dev-list");
-    box.innerHTML = "<p class='sub'>Suche Geräte …</p>";
-    $("sheet").classList.add("on");
+    box.innerHTML = "<p class='sub left'>Suche Geräte …</p>";
     let list = [];
-    try { list = await devices(); } catch (e) { if (e instanceof AuthError) return logout(); box.innerHTML = "<p class='sub'>" + esc(e.message) + "</p>"; return; }
-    const saved = store.get(K.device);
+    try { list = await devices(); }
+    catch (e) { if (e instanceof AuthError) return logout(); box.innerHTML = "<p class='sub left'>" + esc(e.message) + "</p>"; return; }
+    const saved = store.get(K.device) || "";
     const items = [{ id: "", name: "Automatisch", type: "aktives Gerät" }, ...list];
     box.innerHTML = "";
     items.forEach((d) => {
       const b = document.createElement("button");
-      b.className = "dev" + ((d.id || "") === (saved || "") ? " sel" : "");
+      b.className = "dev" + (d.id === saved ? " sel" : "");
       b.innerHTML = "<span>" + esc(d.name) + "</span><small>" + esc(d.type || "") + "</small>";
       b.onclick = () => {
         if (d.id) store.set(K.device, d.id); else store.del(K.device);
-        $("dev-name").textContent = d.id ? d.name : "automatisch";
-        $("sheet").classList.remove("on");
+        box.querySelectorAll(".dev").forEach((x) => x.classList.toggle("sel", x === b));
       };
       box.appendChild(b);
     });
     if (!list.length) {
       const p = document.createElement("p");
-      p.className = "sub";
-      p.textContent = "Keine Spotify-Geräte online. Öffne kurz die Spotify-App und versuch es nochmal.";
+      p.className = "sub left small";
+      p.textContent = "Gerade ist kein Spotify-Gerät online. Öffne kurz die Spotify-App und such dann neu.";
       box.appendChild(p);
     }
   }
 
   // ---------- Abspielen ----------
-  // Länge und Startpunkt stellt man in der App ein (Knopf mit der Uhr), gespeichert im Browser
+  // Länge und Startpunkt stellt man im Tab „Einstellungen“ ein, gespeichert im Browser
   function laenge() { const v = store.get(K.len); return v === null || isNaN(+v) ? 30000 : +v; }   // 0 = ganzer Song
   function intro() { return store.get(K.start) === "anfang"; }
   let current = null, deviceId = null, paused = false, waitingForDevice = false;
@@ -895,8 +689,6 @@
     $("ring").style.visibility = anteil > 0.004 ? "visible" : "hidden";   // kein Punkt bei 0
     $("sek").textContent = zahl;
     $("sek-unit").textContent = einheit;
-    const m = $("mini-sek");
-    if (m) m.textContent = einheit ? zahl + " s" : zahl;
   }
   function zeigeRest() {
     const ms = Math.max(0, endeUm - Date.now());
@@ -904,7 +696,7 @@
   }
   function startTimer() {
     stopTimer();
-    status(intro() ? "♪ Intro läuft" : "♪ Song läuft");
+    $("state").textContent = intro() ? "♪ Intro läuft" : "♪ Song läuft";
     if (!laenge()) { ringZeigen(1, "♪", ""); return; }
     endeUm = Date.now() + rest;
     zeigeRest();
@@ -916,7 +708,7 @@
     rest = 0;
     paused = true;
     document.body.classList.add("paused", "vorbei");
-    status(pokerLaeuft() ? "Zeit um! Jetzt Jahr tippen." : "Zeit um! Jetzt einsortieren.");
+    $("state").textContent = "Zeit um! Jetzt einsortieren.";
     ringZeigen(0, "0", "Sek.");
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
     await control("PUT", "/me/player/pause");
@@ -940,7 +732,7 @@
   function noDeviceHint() {
     waitingForDevice = true;
     document.body.classList.add("stuck");
-    status("Kein Spotify-Gerät gefunden");
+    $("state").textContent = "Kein Spotify-Gerät gefunden";
     hint("hint-play",
       "Spotify ist auf dem Handy gerade nicht erreichbar. Öffne kurz die <b>Spotify-App</b> " +
       "(einmal Play/Pause reicht) und komm dann hierher zurück, der Song startet dann automatisch." +
@@ -957,7 +749,7 @@
     show("play");
     document.body.classList.remove("paused", "stuck", "vorbei");
     hint("hint-play", "");
-    status("Starte …");
+    $("state").textContent = "Starte …";
     document.body.classList.toggle("intro", intro() || !laenge());
     ringZeigen(1, laenge() ? String(laenge() / 1000) : "♪", laenge() ? "Sek." : "");
     $("toggle-label").textContent = "Pause";
@@ -987,7 +779,7 @@
       api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(dev.id)).catch(() => {});
     } catch (e) {
       if (e instanceof AuthError) { store.set(K.pending, id); return logout(); }
-      status("Hat nicht geklappt");
+      $("state").textContent = "Hat nicht geklappt";
       document.body.classList.add("stuck");
       hint("hint-play", esc(e.message) + "<div class='row'><button class='btn-ghost' id='b-retry'>Nochmal versuchen</button></div>");
       $("b-retry").onclick = () => play(current);
@@ -999,7 +791,7 @@
       const q = (path.includes("?") ? "&" : "?") + (deviceId ? "device_id=" + encodeURIComponent(deviceId) : "");
       const res = await api(method, path + (deviceId ? q : ""));
       if (!res.ok) throw new Error(await errorText(res));
-      if (okText) status(okText);
+      if (okText) $("state").textContent = okText;
       return true;
     } catch (e) {
       if (e instanceof AuthError) return logout();
@@ -1038,9 +830,6 @@
       toast(e.message || "Fehler");
     }
   }
-
-  // Jede neu gescannte Karte läuft hier durch (Jahr-Poker merkt sich so den Song der Runde)
-  function gescannt(id) { pokerKarte(id); play(id); }
 
   // ---------- QR-Scanner ----------
   const video = $("video");
@@ -1115,7 +904,7 @@
         if (id) {
           if (navigator.vibrate) navigator.vibrate(60);
           closeScanner();
-          gescannt(id);
+          play(id);
           return;
         }
         if (Date.now() - lastUnknown > 2500) { lastUnknown = Date.now(); toast("Diese Karte gehört nicht zum Spiel."); }
@@ -1128,22 +917,26 @@
   $("b-login").onclick = login;
   $("b-logout").onclick = logout;
   $("b-scan").onclick = openScanner;
-  $("b-next").onclick = () => (pokerLaeuft() ? show("poker") : openScanner());
+  $("b-next").onclick = openScanner;
   $("b-cancel").onclick = closeScanner;
   $("b-toggle").onclick = toggle;
   $("b-restart").onclick = () => nochmal(false);
   $("b-fwd").onclick = () => nochmal(true);
-  $("b-home").onclick = () => { show("main"); updateDeviceLabel(); };
-  $("b-device").onclick = openDeviceSheet;
-  $("b-sheet-close").onclick = () => $("sheet").classList.remove("on");
-  $("sheet").onclick = (e) => { if (e.target.id === "sheet") $("sheet").classList.remove("on"); };
+  $("b-home").onclick = () => show("main");
+  $("b-dev-reload").onclick = geraeteZeigen;
+  document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
+    const tab = t.dataset.tab;
+    if (tab === "spielen") return show(musikScreen === "play" && current ? "play" : "main");
+    show(tab);
+    if (tab === "einstellungen") { einstellungenAnwenden(); geraeteZeigen(); }
+  }));
 
   // Karte mit der normalen Handykamera gescannt, während die App schon offen ist
   window.addEventListener("hashchange", async () => {
     const id = trackId(location.hash);
     if (!id) return;
     history.replaceState(null, "", REDIRECT_URI);
-    if (await accessToken()) gescannt(id);
+    if (await accessToken()) play(id);
     else { store.set(K.pending, id); show("login"); }
   });
 
@@ -1157,430 +950,13 @@
   // ---------- Einstellungen ----------
   function einstellungenAnwenden() {
     const l = laenge();
-    $("set-name").textContent = (l ? l / 1000 + " s" : "ganzer Song") + " · " + (intro() ? "ab Anfang" : "zufällige Stelle");
     document.body.classList.toggle("intro", intro() || !l);   // "Andere Stelle" ergibt dann keinen Sinn
     document.querySelectorAll("#seg-len button").forEach((b) => b.classList.toggle("sel", +b.dataset.v === l));
     document.querySelectorAll("#seg-start button").forEach((b) => b.classList.toggle("sel", b.dataset.v === (intro() ? "anfang" : "zufall")));
   }
   document.querySelectorAll("#seg-len button").forEach((b) => (b.onclick = () => { store.set(K.len, b.dataset.v); einstellungenAnwenden(); }));
   document.querySelectorAll("#seg-start button").forEach((b) => (b.onclick = () => { store.set(K.start, b.dataset.v); einstellungenAnwenden(); }));
-  $("b-settings").onclick = () => { einstellungenAnwenden(); $("settings").classList.add("on"); };
-  $("b-settings-close").onclick = () => $("settings").classList.remove("on");
-  $("settings").onclick = (e) => { if (e.target.id === "settings") $("settings").classList.remove("on"); };
   einstellungenAnwenden();
-
-  // ---------- Tabs ----------
-  function tabPunkt() {
-    const t = document.querySelector('.tab[data-tab="poker"]');
-    if (t) t.classList.toggle("live", pokerLaeuft() && !$("s-poker").classList.contains("on"));
-  }
-  function ctaAktualisieren() {
-    const pk = pokerLaeuft();
-    $("b-next").classList.toggle("pk-cta", pk);
-    $("cta-text").textContent = pk ? "Weiter zu Jahr-Poker" : "Nächste Karte scannen";
-  }
-  function zeigeRegel(id) {
-    show("regeln");
-    const d = $(id);
-    if (!d) return;
-    d.open = true;
-    setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-  }
-  document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
-    const tab = t.dataset.tab;
-    if (tab !== "spielen") return show(tab);
-    if (musikScreen === "play" && current) show("play");
-    else { show("main"); updateDeviceLabel(); }
-  }));
-  $("s-regeln").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-act]");
-    if (!b) return;
-    if (b.dataset.act === "set-intro") {
-      store.set(K.len, "15000"); store.set(K.start, "anfang"); einstellungenAnwenden();
-      toast("Eingestellt: 15 Sekunden, von Anfang");
-    } else if (b.dataset.act === "set-standard") {
-      store.set(K.len, "30000"); store.set(K.start, "zufall"); einstellungenAnwenden();
-      toast("Eingestellt: 30 Sekunden, zufällige Stelle");
-    } else if (b.dataset.act === "zu-poker") show("poker");
-  });
-
-  // ---------- Jahr-Poker ----------
-  // Spielstand liegt im Browser (sz_poker), damit nichts verloren geht, wenn das Handy die Seite neu lädt.
-  const PK = "sz_poker", PK_SETUP = "sz_poker_setup";
-  const FARBEN = ["#FF4FA3", "#29D3F2", "#FFD23F", "#B19BFF", "#5BE49B", "#FF9A5C", "#E9E6FF", "#FF6B6B"];
-  const MAX_JAHR = new Date().getFullYear();
-  const CHIP = '<i class="chip" aria-hidden="true"></i>';
-  const QR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>';
-  let undo = [], beendenBis = 0;
-
-  try { P = JSON.parse(store.get(PK) || "null"); } catch { P = null; }
-  if (P && (!Array.isArray(P.spieler) || !P.phase)) P = null;
-  let S = { namen: ["", ""], chips: 5, runden: 15, modus: "handy" };
-  try { S = Object.assign(S, JSON.parse(store.get(PK_SETUP) || "{}")); } catch {}
-  if (!Array.isArray(S.namen) || S.namen.length < 2) S.namen = ["", ""];
-
-  function pkSpeichern() { if (P) store.set(PK, JSON.stringify(P)); else store.del(PK); }
-  function setupSpeichern() { store.set(PK_SETUP, JSON.stringify(S)); }
-  function pokerLaeuft() { return !!P && P.phase !== "ende"; }
-  function aendern(fn, mitUndo = true) {
-    if (mitUndo && P) { undo.push(JSON.stringify(P)); if (undo.length > 40) undo.shift(); }
-    fn();
-    pkSpeichern(); pokerRender(); tabPunkt();
-  }
-  function rueckgaengig() {
-    const s = undo.pop();
-    if (!s) return;
-    P = JSON.parse(s);
-    pkSpeichern(); pokerRender(); tabPunkt();
-    toast("Rückgängig gemacht");
-  }
-
-  const nameVon = (i) => esc(P.spieler[i].name);
-  const chipsWort = (n) => (n === 1 ? "1 Chip" : n + " Chips");
-  const liste = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1]);
-  function av(i, cls = "") {
-    const b = Array.from(P.spieler[i].name.trim())[0] || "?";
-    return `<span class="av ${cls}" style="background:${FARBEN[i % FARBEN.length]}">${esc(b.toUpperCase())}</span>`;
-  }
-  function reihe() {   // aktive Spieler der Runde, beginnend beim Ansager
-    const k = P.aktiv.indexOf(P.ansager);
-    return k < 0 ? P.aktiv.slice() : P.aktiv.slice(k).concat(P.aktiv.slice(0, k));
-  }
-  const andere = () => reihe().filter((i) => i !== P.ansager);
-
-  function neuesSpiel(namen, chips, runden, modus) {
-    undo = [];
-    P = { spieler: namen.map((n) => ({ name: n, chips })), startChips: chips, runden, modus,
-          runde: 0, ansager: -1, pot: 0, phase: "scan" };
-    rundeStarten();
-    pkSpeichern();
-  }
-  function rundeStarten() {
-    const akt = P.spieler.map((s, i) => (s.chips > 0 ? i : -1)).filter((i) => i >= 0);
-    if (P.runde >= P.runden || akt.length < 2) { P.phase = "ende"; return; }
-    let a = P.ansager;
-    do { a = (a + 1) % P.spieler.length; } while (P.spieler[a].chips <= 0);
-    Object.assign(P, {
-      runde: P.runde + 1, ansager: a, aktiv: akt, phase: "scan", track: null,
-      tipps: {}, tippPos: 0, tippOffen: false, einsatz: 0, mit: {}, imSpiel: [], gesetzt: {},
-      wahl: {}, genau: {}, ergebnis: null,
-    });
-  }
-  // Karte wurde gescannt (egal ob im Poker oder im Spielen-Tab)
-  function pokerKarte(id) {
-    if (!pokerLaeuft() || (P.phase !== "scan" && P.phase !== "ergebnis")) return;
-    aendern(() => {
-      if (P.phase === "ergebnis") rundeStarten();
-      if (P.phase === "scan") { P.track = id; P.phase = "tipps"; }
-    });
-  }
-  function jahrLesen(id) {
-    const v = (($(id) && $(id).value) || "").trim();
-    const y = +v;
-    if (!/^\d{4}$/.test(v) || y < 1900 || y > MAX_JAHR) {
-      toast("Bitte ein Jahr zwischen 1900 und " + MAX_JAHR + " eingeben.");
-      return null;
-    }
-    return y;
-  }
-  function tippAbgeben() {
-    const y = jahrLesen("pk-jahr");
-    if (y === null) return;
-    const r = reihe();
-    aendern(() => {
-      P.tipps[r[P.tippPos]] = y;
-      P.tippPos += 1;
-      P.tippOffen = false;
-      if (P.tippPos >= r.length) P.phase = "einsatz";
-    });
-    if (navigator.vibrate) navigator.vibrate(30);
-  }
-  function einsatzOk() {
-    aendern(() => {
-      const g = {}, a = P.ansager;
-      g[a] = Math.min(P.einsatz, P.spieler[a].chips);
-      andere().forEach((i) => { if (P.mit[i]) g[i] = Math.min(P.einsatz, P.spieler[i].chips); });
-      P.imSpiel = reihe().filter((i) => g[i] !== undefined);
-      P.imSpiel.forEach((i) => { P.spieler[i].chips -= g[i]; P.pot += g[i]; });
-      P.gesetzt = g;
-      P.wahl = {}; P.genau = {};
-      if (P.imSpiel.length === 1) P.wahl[a] = true;   // alle anderen ausgestiegen
-      P.phase = "aufloesen";
-    });
-  }
-  function aufloesenHandy() {
-    const jahr = jahrLesen("pk-echt");
-    if (jahr === null) return;
-    const d = (i) => (P.tipps[i] === undefined ? Infinity : Math.abs(P.tipps[i] - jahr));
-    const min = Math.min(...P.imSpiel.map(d));
-    const gew = P.imSpiel.filter((i) => d(i) === min);
-    auszahlen(gew, gew.filter((i) => d(i) === 0), jahr);
-  }
-  function aufloesenZettel() {
-    const gew = P.imSpiel.filter((i) => P.wahl[i]);
-    if (gew.length) auszahlen(gew, gew.filter((i) => P.genau[i]), null);
-  }
-  function auszahlen(gew, genau, jahr) {
-    aendern(() => {
-      const anteil = Math.floor(P.pot / gew.length), rest = P.pot - anteil * gew.length;
-      const plus = {};
-      gew.forEach((i) => (plus[i] = anteil));
-      genau.forEach((i) => (plus[i] = (plus[i] || 0) + 1));   // Bonus-Chip aus der Schachtel
-      Object.keys(plus).forEach((i) => (P.spieler[i].chips += plus[i]));
-      P.ergebnis = { jahr, gew, genau, anteil, topf: P.pot, rest, plus };
-      P.pot = rest;
-      P.phase = "ergebnis";
-    });
-  }
-  const spielVorbei = () => P.runde >= P.runden || P.spieler.filter((s) => s.chips > 0).length < 2;
-
-  // ---------- Jahr-Poker: Anzeige ----------
-  function setupHtml() {
-    const rows = S.namen.map((n, k) =>
-      `<div class="nrow"><span class="dot" style="background:${FARBEN[k % FARBEN.length]}"></span>` +
-      `<input class="txt" data-n="${k}" value="${esc(n)}" placeholder="Name ${k + 1}" maxlength="16" autocomplete="off" autocapitalize="words">` +
-      `<button class="x" data-act="name-weg" data-k="${k}" aria-label="Person entfernen" ${S.namen.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
-    const hinweis = S.modus === "handy"
-      ? "Das Handy geht reihum, jeder tippt verdeckt. Die App rechnet aus, wer am nächsten dran ist."
-      : "Jeder schreibt sein Jahr auf einen Zettel. Beim Auflösen tippt ihr an, wer gewonnen hat.";
-    return `<div class="pk-head"><div><p class="kicker">Spielmodus</p><h2>Jahr-<span>Poker</span></h2></div></div>
-      <p class="sub left">Song hören, Jahr geheim tippen, Chips setzen. Wer am nächsten dran ist, räumt die Mitte ab.</p>
-      <div class="card">
-        <p class="lbl first">Wer spielt mit?</p>${rows}
-        ${S.namen.length < 8 ? '<button class="btn-ghost btn-small" data-act="name-plus">+ Person</button>' : ""}
-        <div class="two">
-          <div><p class="lbl">Chips pro Person</p><div class="stepper"><button data-act="chips" data-d="-1" aria-label="weniger">−</button><b>${S.chips}</b><button data-act="chips" data-d="1" aria-label="mehr">+</button></div></div>
-          <div><p class="lbl">Runden</p><div class="stepper"><button data-act="runden" data-d="-5" aria-label="weniger">−</button><b>${S.runden}</b><button data-act="runden" data-d="5" aria-label="mehr">+</button></div></div>
-        </div>
-        <p class="lbl">Tipps abgeben</p>
-        <div class="seg"><button data-act="modus" data-v="handy" class="${S.modus === "handy" ? "sel" : ""}">Geheim im Handy</button><button data-act="modus" data-v="zettel" class="${S.modus === "zettel" ? "sel" : ""}">Auf Zettel</button></div>
-        <p class="seg-hint">${hinweis}</p>
-      </div>
-      <button class="cta" data-act="start" style="align-self:center">Spiel starten</button>
-      <div class="foot" style="margin-top:0"><button class="link" data-act="regeln">Wie geht Jahr-Poker?</button></div>`;
-  }
-  function kopfHtml() {
-    const titel = P.phase === "ende" ? "Endstand" : `Runde ${P.runde} <span>von ${P.runden}</span>`;
-    const pot = P.phase === "ende" ? "" : `<div class="pot">${CHIP}<div><b>${P.pot}</b><small>in der Mitte</small></div></div>`;
-    return `<div class="pk-head"><div><p class="kicker">Jahr-Poker</p><h2>${titel}</h2></div>${pot}</div>`;
-  }
-  function spielerHtml() {
-    const ph = P.phase, e = P.ergebnis;
-    return '<p class="lbl" style="margin:4px 0 -6px">Chipstand</p><div class="pl">' + P.spieler.map((s, i) => {
-      let tag = "", cls = "";
-      if (!P.aktiv.includes(i)) { tag = "keine Chips mehr"; cls = "raus"; }
-      else if (ph === "scan" || ph === "tipps" || ph === "einsatz") {
-        if (i === P.ansager) { tag = ph === "einsatz" ? "setzt" : "sagt an"; cls = "an"; }
-        if (ph === "tipps" && P.modus === "handy" && P.tipps[i] !== undefined) tag = (tag ? tag + " · " : "") + "✓ getippt";
-        if (ph === "einsatz" && i !== P.ansager && P.einsatz)
-          tag = P.mit[i] === true ? "geht mit" : P.mit[i] === false ? "steigt aus" : "überlegt …";
-      } else if (P.gesetzt[i] !== undefined) {
-        tag = "gesetzt: " + chipsWort(P.gesetzt[i]);
-        if (ph === "aufloesen" && i === P.ansager) cls = "an";
-      } else { tag = "ausgestiegen"; cls = "weg"; }
-      let delta = "";
-      if (ph === "ergebnis" && e) {
-        if (e.gew.includes(i)) cls = "win";
-        const v = (e.plus[i] || 0) - (P.gesetzt[i] || 0);
-        if (v) delta = `<span class="${v > 0 ? "plus" : "minus"}">${v > 0 ? "+" : "−"}${Math.abs(v)}</span>`;
-      }
-      return `<div class="p ${cls}">${av(i)}<span class="nm">${nameVon(i)}${tag ? `<small>${tag}</small>` : ""}</span><span class="cnt">${delta}${s.chips}${CHIP}</span></div>`;
-    }).join("") + "</div>";
-  }
-  function phaseHtml() {
-    const a = P.ansager;
-    if (P.phase === "scan") {
-      return `<div class="ph"><p class="kicker">Neue Karte</p>
-        <div class="who">${av(a, "lg")}<div><h3>${nameVon(a)} sagt an</h3><p>Karte scannen, alle hören zu. Das Jahr bleibt verdeckt.</p></div></div>
-        <button class="cta" data-act="scan">${QR_ICON}Karte scannen</button></div>`;
-    }
-    if (P.phase === "tipps" && P.modus === "zettel") {
-      return `<div class="ph"><p class="kicker">Geheim tippen</p><h3>Jeder schreibt ein Jahr auf</h3>
-        <p>Zettel umdrehen, wenn ihr fertig seid. Aufgedeckt wird erst nach den Einsätzen.</p>
-        <button class="cta" data-act="tipps-fertig">Alle haben getippt</button></div>`;
-    }
-    if (P.phase === "tipps") {
-      const r = reihe(), i = r[P.tippPos];
-      if (!P.tippOffen) {
-        return `<div class="ph"><p class="kicker">Geheim tippen · ${P.tippPos + 1} von ${r.length}</p>
-          <div class="handoff">${av(i, "xl")}<h3>Handy an ${nameVon(i)}</h3><p>Alle anderen schauen weg.</p></div>
-          <button class="cta" data-act="tipp-offen">Ich bin ${nameVon(i)}</button></div>`;
-      }
-      return `<form class="ph" data-form="tipp" autocomplete="off"><p class="kicker">${nameVon(i)}, dein Tipp</p>
-        <h3>Aus welchem Jahr ist der Song?</h3>
-        <input class="yr" id="pk-jahr" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Jahr" aria-label="Jahr" autofocus>
-        <button class="cta" type="submit">Verdeckt abgeben</button></form>`;
-    }
-    if (P.phase === "einsatz") {
-      const max = Math.min(3, P.spieler[a].chips);
-      const bets = [1, 2, 3].map((n) =>
-        `<button data-act="setzen" data-n="${n}" class="${P.einsatz === n ? "sel" : ""}" ${n > max ? "disabled" : ""}>${n}<small>${n === 1 ? "Chip" : "Chips"}</small></button>`).join("");
-      let rest = "<p>Wie sicher bist du dir? Setz 1 bis 3 Chips.</p>";
-      if (P.einsatz) {
-        const rows = andere().map((i) => {
-          const c = P.spieler[i].chips, betrag = Math.min(c, P.einsatz);
-          return `<div class="dec">${av(i)}<span class="nm">${nameVon(i)}<small>${chipsWort(c)}</small></span>` +
-            `<div class="seg sm"><button data-act="mit" data-i="${i}" data-v="1" class="${P.mit[i] === true ? "sel" : ""}">${c < P.einsatz ? "All-in " + betrag : "Mit " + betrag}</button>` +
-            `<button data-act="mit" data-i="${i}" data-v="0" class="${P.mit[i] === false ? "sel" : ""}">Raus</button></div></div>`;
-        }).join("");
-        const ok = andere().every((i) => typeof P.mit[i] === "boolean");
-        rest = `<p class="lbl">Reihum: mitgehen oder aussteigen?</p>${rows}
-          <button class="cta" data-act="einsatz-ok" ${ok ? "" : "disabled"}>Chips in die Mitte</button>`;
-      }
-      return `<div class="ph"><p class="kicker">Einsätze</p>
-        <div class="who">${av(a, "lg")}<div><h3>${nameVon(a)} setzt</h3></div></div>
-        <div class="bets">${bets}</div>${rest}</div>`;
-    }
-    if (P.phase === "aufloesen") {
-      const allein = P.imSpiel.length === 1;
-      if (P.modus === "handy") {
-        return `<form class="ph" data-form="echt" autocomplete="off"><p class="kicker">Auflösung</p><h3>Karte umdrehen!</h3>
-          <p>${allein ? `Alle anderen sind ausgestiegen, die Mitte geht an ${nameVon(a)}. ` : ""}Welches Jahr steht auf der Karte?</p>
-          <input class="yr" id="pk-echt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Jahr" aria-label="Jahr auf der Karte" autofocus>
-          <button class="cta" type="submit">Auflösen</button></form>`;
-      }
-      const rows = P.imSpiel.map((i) =>
-        `<div class="dec">${av(i)}<span class="nm">${nameVon(i)}</span><div class="seg sm">` +
-        `<button data-act="wahl" data-i="${i}" class="${P.wahl[i] ? "sel" : ""}">Am nächsten</button>` +
-        `<button data-act="genau" data-i="${i}" class="gold ${P.genau[i] ? "sel" : ""}">Genau!</button></div></div>`).join("");
-      const ok = P.imSpiel.some((i) => P.wahl[i]);
-      return `<div class="ph"><p class="kicker">Auflösung</p><h3>Karte umdrehen, Zettel zeigen</h3>
-        <p>${allein ? `Alle anderen sind ausgestiegen, die Mitte geht an ${nameVon(a)}. Lag ${nameVon(a)} sogar genau richtig?` : "Wer von euch lag am nächsten? Bei Gleichstand alle antippen. Genau richtig gibt 1 Chip extra."}</p>
-        ${rows}<button class="cta" data-act="auswerten" ${ok ? "" : "disabled"}>Chips verteilen</button></div>`;
-    }
-    if (P.phase === "ergebnis") {
-      const e = P.ergebnis, gew = e.gew.map(nameVon);
-      const haupt = gew.length === 1 ? `${gew[0]} holt ${chipsWort(e.topf)}` : `${liste(gew)} teilen sich ${chipsWort(e.topf)}: je ${e.anteil}`;
-      let extra = "";
-      if (P.imSpiel.length === 1) extra += "<p class='c'>Alle anderen sind ausgestiegen.</p>";
-      if (e.genau.length) extra += `<p class="c gold-t">Genau richtig! 1 Bonus-Chip für ${liste(e.genau.map(nameVon))}.</p>`;
-      if (e.rest) extra += `<p class="c">${chipsWort(e.rest)} ${e.rest === 1 ? "bleibt" : "bleiben"} für die nächste Runde in der Mitte.</p>`;
-      let tabelle = "";
-      if (e.jahr) {
-        const rows = reihe().filter((i) => P.tipps[i] !== undefined)
-          .map((i) => ({ i, d: Math.abs(P.tipps[i] - e.jahr) })).sort((x, y) => x.d - y.d);
-        tabelle = '<div class="tl">' + rows.map(({ i, d }) => {
-          const dabei = P.imSpiel.includes(i);
-          return `<div class="${e.gew.includes(i) ? "w" : ""}${dabei ? "" : " f"}">${av(i)}<span class="nm">${nameVon(i)}${dabei ? "" : "<small>ausgestiegen</small>"}</span>` +
-            `<b>${P.tipps[i]}</b><span class="d">${d === 0 ? "genau!" : "± " + d}</span></div>`;
-        }).join("") + "</div>";
-      }
-      return `<div class="ph"><p class="kicker">Auflösung</p>${e.jahr ? `<div class="jahr-gross">${e.jahr}</div>` : ""}
-        <h3 class="c">${haupt}</h3>${extra}${tabelle}
-        <button class="cta" data-act="weiter">${spielVorbei() ? "Zum Endstand" : "Nächste Runde"}</button></div>`;
-    }
-    return "";
-  }
-  function endeHtml() {
-    const sort = P.spieler.map((s, i) => ({ i, c: s.chips })).sort((x, y) => y.c - x.c);
-    const sieger = sort.filter((x) => x.c === sort[0].c).map((x) => nameVon(x.i));
-    let platz = 0, vorher = null;
-    const rows = sort.map((x, k) => {
-      if (x.c !== vorher) { platz = k + 1; vorher = x.c; }
-      return `<div class="rk${platz === 1 ? " gold" : ""}"><b class="nr">${platz}.</b>${av(x.i)}<span class="nm">${nameVon(x.i)}</span><span class="cnt">${x.c}${CHIP}</span></div>`;
-    }).join("");
-    const text = sieger.length === 1 ? `${sieger[0]} gewinnt!` : `${liste(sieger)} gewinnen gemeinsam!`;
-    return `<div class="ph"><div class="trophy">🏆</div><h3 class="c" style="font-size:1.4rem">${text}</h3>
-      <div class="rank">${rows}</div>
-      ${P.pot ? `<p class="c">${chipsWort(P.pot)} lagen am Ende noch in der Mitte und zählen nicht.</p>` : ""}
-      <button class="cta" data-act="revanche">Revanche</button>
-      <button class="btn-ghost" data-act="neu">Neues Spiel einrichten</button></div>`;
-  }
-  function fussHtml() {
-    const t = [];
-    if (undo.length) t.push('<button class="link" data-act="undo">Rückgängig</button>');
-    if (P.phase !== "ende") {
-      const scharf = Date.now() < beendenBis;
-      t.push(`<button class="link${scharf ? " warn" : ""}" data-act="beenden">${scharf ? "Wirklich beenden?" : "Spiel beenden"}</button>`);
-    }
-    t.push('<button class="link" data-act="regeln">Regeln</button>');
-    return '<div class="foot" style="margin-top:0">' + t.join("") + "</div>";
-  }
-  function miniAktualisieren() {
-    const zeig = pokerLaeuft() && !!current && P.track === current && (P.phase === "tipps" || P.phase === "einsatz");
-    $("mini").hidden = !zeig;
-    if (!zeig) return;
-    $("mini-sek").textContent = $("sek").textContent + ($("sek-unit").textContent ? " s" : "");
-    $("mini-state").textContent = $("state").textContent;
-  }
-  function pokerRender() {
-    const root = $("pk-root");
-    miniAktualisieren();
-    if (!P) { root.innerHTML = setupHtml(); return; }
-    root.innerHTML = kopfHtml() + (P.phase === "ende" ? endeHtml() : phaseHtml() + spielerHtml()) + fussHtml();
-    const f = root.querySelector("[autofocus]");
-    if (f && $("s-poker").classList.contains("on")) f.focus();
-  }
-
-  // ---------- Jahr-Poker: Knöpfe ----------
-  function pkAktion(act, d) {
-    switch (act) {
-      case "name-plus":
-        S.namen.push(""); setupSpeichern(); pokerRender();
-        { const ins = document.querySelectorAll("#pk-root .txt"); ins[ins.length - 1].focus(); }
-        break;
-      case "name-weg": S.namen.splice(+d.k, 1); setupSpeichern(); pokerRender(); break;
-      case "chips": S.chips = Math.max(2, Math.min(20, S.chips + +d.d)); setupSpeichern(); pokerRender(); break;
-      case "runden": S.runden = Math.max(5, Math.min(50, S.runden + +d.d)); setupSpeichern(); pokerRender(); break;
-      case "modus": S.modus = d.v === "zettel" ? "zettel" : "handy"; setupSpeichern(); pokerRender(); break;
-      case "start": {
-        const namen = S.namen.map((n) => n.trim()).filter(Boolean);
-        if (namen.length < 2) return toast("Trag mindestens zwei Namen ein.");
-        const klein = namen.map((n) => n.toLowerCase());
-        if (new Set(klein).size !== klein.length) return toast("Zwei Namen sind gleich. Mach sie unterscheidbar.");
-        neuesSpiel(namen, S.chips, S.runden, S.modus);
-        pokerRender(); tabPunkt(); window.scrollTo(0, 0);
-        break;
-      }
-      case "regeln": zeigeRegel("r-poker"); break;
-      case "scan": openScanner(); break;
-      case "tipp-offen": aendern(() => { P.tippOffen = true; }, false); break;
-      case "tipps-fertig": aendern(() => { P.phase = "einsatz"; }); break;
-      case "setzen": aendern(() => { P.einsatz = +d.n; }, false); break;
-      case "mit": aendern(() => { P.mit[+d.i] = d.v === "1"; }, false); break;
-      case "einsatz-ok": einsatzOk(); break;
-      case "wahl": aendern(() => { const i = +d.i; P.wahl[i] = !P.wahl[i]; if (!P.wahl[i]) P.genau[i] = false; }, false); break;
-      case "genau": aendern(() => { const i = +d.i; P.genau[i] = !P.genau[i]; if (P.genau[i]) P.wahl[i] = true; }, false); break;
-      case "auswerten": aufloesenZettel(); break;
-      case "weiter": aendern(rundeStarten); window.scrollTo(0, 0); break;
-      case "undo": rueckgaengig(); break;
-      case "beenden":
-        if (Date.now() < beendenBis) {
-          S.namen = P.spieler.map((s) => s.name); setupSpeichern();
-          P = null; undo = []; beendenBis = 0; pkSpeichern(); pokerRender(); tabPunkt();
-        } else {
-          beendenBis = Date.now() + 3000; pokerRender();
-          setTimeout(() => { if ($("s-poker").classList.contains("on") && P) pokerRender(); }, 3100);
-        }
-        break;
-      case "revanche":
-        neuesSpiel(P.spieler.map((s) => s.name), P.startChips, P.runden, P.modus);
-        pokerRender(); tabPunkt(); window.scrollTo(0, 0);
-        break;
-      case "neu":
-        S.namen = P.spieler.map((s) => s.name); setupSpeichern();
-        P = null; undo = []; pkSpeichern(); pokerRender(); tabPunkt();
-        break;
-    }
-  }
-  $("s-poker").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-act]");
-    if (!b || b.disabled) return;
-    e.preventDefault();
-    pkAktion(b.dataset.act, b.dataset);
-  });
-  $("s-poker").addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (e.target.dataset.form === "tipp") tippAbgeben();
-    if (e.target.dataset.form === "echt") aufloesenHandy();
-  });
-  $("s-poker").addEventListener("input", (e) => {
-    const t = e.target;
-    if (t.dataset.n !== undefined) { S.namen[+t.dataset.n] = t.value; setupSpeichern(); }
-    if (t.classList.contains("yr")) t.value = t.value.replace(/\D/g, "").slice(0, 4);
-  });
-  $("mini-toggle").onclick = toggle;
-  $("mini-restart").onclick = () => nochmal(false);
 
   // ---------- Start ----------
   (async function init() {
@@ -1591,9 +967,8 @@
     const tok = await accessToken();
     if (!tok) { show("login"); return; }
     show("main");
-    updateDeviceLabel();
     const pending = store.get(K.pending);
-    if (pending) { store.del(K.pending); gescannt(pending); }
+    if (pending) { store.del(K.pending); play(pending); }
   })();
 })();
 </script>
