@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16132B">
 <meta name="robots" content="noindex">
-<title>Song-Zeitreise</title>
+<title>Hitster</title>
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
@@ -14,13 +14,16 @@
 
   :root {
     --bg: #16132B;
-    --bg2: #241E47;
-    --text: #F2F0FF;
+    --sheet: #1E1940;
+    --card: rgba(255,255,255,.06);
+    --line: rgba(255,255,255,.10);
+    --text: #F4F2FF;
     --muted: #A9A4C9;
     --pink: #FF4FA3;
     --cyan: #29D3F2;
     --yellow: #FFD23F;
     --violet: #8C6CFF;
+    --grad: linear-gradient(135deg, var(--pink) 0%, var(--violet) 55%, var(--cyan) 100%);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -28,22 +31,41 @@
     font-family: "Poppins", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-weight: 500;
     color: var(--text);
-    background: radial-gradient(120% 80% at 50% 0%, var(--bg2) 0%, var(--bg) 60%) fixed;
+    background: var(--bg);
     -webkit-font-smoothing: antialiased;
     overscroll-behavior: none;
+    overflow-x: hidden;
   }
+  /* weiche Neon-Lichter im Hintergrund */
+  .glow { position: fixed; width: 80vmax; height: 80vmax; border-radius: 50%; pointer-events: none; z-index: 0; }
+  .g1 { background: radial-gradient(circle, rgba(140,108,255,.42), transparent 62%); top: -42vmax; left: -30vmax; }
+  .g2 { background: radial-gradient(circle, rgba(255,79,163,.28), transparent 62%); bottom: -46vmax; right: -34vmax; }
+
   main {
+    position: relative; z-index: 1;
     min-height: 100%;
     max-width: 480px;
     margin: 0 auto;
-    padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+    padding: max(20px, env(safe-area-inset-top)) 22px max(20px, env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
   }
-  h1 { font-weight: 700; font-size: 1.55rem; text-align: center; margin: 8px 0 0; letter-spacing: -0.01em; }
-  .sub { text-align: center; color: var(--muted); margin: 6px 0 0; font-size: .95rem; }
+  .top { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+  .logo {
+    position: relative; width: 26px; height: 26px; border-radius: 50%; flex: none;
+    background: repeating-radial-gradient(circle, #2c2554 0 1.3px, #141029 1.3px 2.6px);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 16px rgba(255,79,163,.45);
+  }
+  .logo::after {
+    content: ""; position: absolute; inset: 30%; border-radius: 50%;
+    background: radial-gradient(circle, #0c0a1a 0 20%, transparent 22%), var(--grad);
+  }
+  h1 { font-weight: 700; font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  .sub { text-align: center; color: var(--muted); margin: 0; font-size: .92rem; line-height: 1.45; }
+  .sub.small { font-size: .8rem; }
   .screen { display: none; flex: 1; flex-direction: column; }
-  .screen.on { display: flex; }
+  .screen.on { display: flex; animation: rein .35s ease; }
+  @keyframes rein { from { opacity: 0; transform: translateY(8px); } }
   .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; }
 
   button, .btn {
@@ -54,50 +76,116 @@
   }
   button:active, .btn:active { transform: scale(.96); }
   button:disabled { opacity: .5; }
-  .btn-spotify { background: #1ED760; color: #08130C; }
-  .btn-ghost { background: rgba(255,255,255,.08); color: var(--text); }
+  .btn-spotify { background: #1ED760; color: #08130C; box-shadow: 0 10px 30px rgba(30,215,96,.25); }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--line); }
   .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-  /* Großer Scan-Knopf als Schallplatte */
+  /* Schallplatte */
+  .vinyl {
+    position: relative; border-radius: 50%; aspect-ratio: 1; display: grid; place-items: center;
+    background:
+      radial-gradient(circle, transparent 0 66%, rgba(255,255,255,.05) 66.5%, transparent 67.5%),
+      repeating-radial-gradient(circle, #1e1939 0 1.5px, #120f27 1.5px 3.2px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 60px rgba(0,0,0,.5);
+  }
+  .vinyl::after {   /* Lichtreflex, der beim Abspielen kreist */
+    content: ""; position: absolute; inset: 0; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0 18%, rgba(255,255,255,.10) 24%, transparent 31% 68%, rgba(255,255,255,.08) 74%, transparent 81%);
+    animation: spin 2.6s linear infinite;
+  }
+  .vinyl-label {
+    position: relative; z-index: 1; width: 44%; aspect-ratio: 1; border-radius: 50%;
+    background: var(--grad); color: #fff;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 0 34px rgba(255,79,163,.38);
+  }
+  .vinyl.hero { width: min(60vw, 220px); }
+  .vinyl.hero .vinyl-label { width: 36%; background: radial-gradient(circle, #0c0a1a 0 9%, transparent 10%), var(--grad); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .tagline { margin: 0; text-align: center; font-size: 1.55rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+  .tagline span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Großer Scan-Knopf */
   .disc {
-    position: relative; width: min(68vw, 260px); aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle, #0E0B1E 0 22%, #1B1638 23% 100%);
-    color: var(--text); padding: 0; box-shadow: 0 18px 50px rgba(0,0,0,.45);
-    display: grid; place-items: center;
+    position: relative; width: min(66vw, 256px); aspect-ratio: 1; border-radius: 50%; padding: 0; margin: 24px 0 8px;
+    color: #fff;
+    background:
+      radial-gradient(circle, transparent 0 66%, rgba(255,255,255,.05) 66.5%, transparent 67.5%),
+      repeating-radial-gradient(circle, #1e1939 0 1.5px, #120f27 1.5px 3.2px);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 70px rgba(0,0,0,.55), 0 0 70px rgba(140,108,255,.22);
+    animation: puls 3.2s ease-in-out infinite;
   }
   .disc::before, .disc::after {
-    content: ""; position: absolute; inset: 7%; border-radius: 50%;
+    content: ""; position: absolute; inset: -14px; border-radius: 50%; pointer-events: none;
     border: 2px solid transparent; border-top-color: var(--pink); border-right-color: var(--cyan);
     animation: spin 6s linear infinite;
   }
-  .disc::after { inset: 16%; border-top-color: var(--yellow); border-left-color: var(--violet); animation-duration: 9s; animation-direction: reverse; }
-  .disc span { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 1.15rem; }
-  .disc svg { width: 46px; height: 46px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .pill {
-    background: rgba(255,255,255,.07); color: var(--muted); font-weight: 500; font-size: .88rem;
-    padding: 9px 16px; max-width: 100%;
+  .disc::after { inset: -26px; border-top-color: var(--yellow); border-left-color: var(--violet); animation-duration: 10s; animation-direction: reverse; opacity: .8; }
+  .disc-label {
+    position: absolute; inset: 24%; border-radius: 50%; background: var(--grad);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    box-shadow: 0 0 40px rgba(255,79,163,.45);
   }
-  .pill b { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 210px; display: inline-block; vertical-align: bottom; }
+  .disc-label svg { width: 40px; height: 40px; }
+  .disc-label b { font-size: .98rem; line-height: 1.1; }
+  @keyframes puls {
+    0%, 100% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 70px rgba(0,0,0,.55), 0 0 60px rgba(140,108,255,.20); }
+    50% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07), 0 24px 70px rgba(0,0,0,.55), 0 0 95px rgba(255,79,163,.34); }
+  }
 
-  /* Equalizer beim Abspielen */
-  .eq { display: flex; gap: 9px; align-items: flex-end; height: 120px; }
-  .eq i { width: 16px; border-radius: 8px; background: linear-gradient(var(--pink), var(--violet)); animation: eq 1s ease-in-out infinite; }
-  .eq i:nth-child(2) { background: linear-gradient(var(--cyan), var(--violet)); animation-delay: -.3s; }
-  .eq i:nth-child(3) { background: linear-gradient(var(--yellow), var(--pink)); animation-delay: -.6s; }
-  .eq i:nth-child(4) { background: linear-gradient(var(--violet), var(--cyan)); animation-delay: -.15s; }
-  .eq i:nth-child(5) { background: linear-gradient(var(--pink), var(--yellow)); animation-delay: -.45s; }
-  @keyframes eq { 0%,100% { height: 18%; } 50% { height: 100%; } }
-  .paused .eq i { animation-play-state: paused; opacity: .45; }
-  .stuck .eq i { animation: none; height: 18%; opacity: .35; }
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .pill {
+    background: var(--card); border: 1px solid var(--line); color: var(--muted); font-weight: 500; font-size: .85rem;
+    padding: 9px 14px; gap: 7px; max-width: 100%;
+  }
+  .pill svg { width: 16px; height: 16px; color: var(--cyan); flex: none; }
+  .pill b { color: var(--text); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; display: inline-block; vertical-align: bottom; }
+
+  /* Song läuft: Platte mit Countdown-Ring */
+  .player { position: relative; width: min(68vw, 264px); aspect-ratio: 1; display: grid; place-items: center; }
+  .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .ring circle { fill: none; stroke-width: 4.5; }
+  .ring-bg { stroke: rgba(255,255,255,.08); }
+  .ring-fg { stroke: url(#rg); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0;
+    transition: stroke-dashoffset .3s linear, opacity .2s; filter: drop-shadow(0 0 5px rgba(255,79,163,.6)); }
+  .player .vinyl { width: 82%; }
+  #sek { font-size: 2.3rem; font-weight: 700; line-height: 1; }
+  #sek-unit { font-size: .72rem; opacity: .9; margin-top: 2px; }
+  .paused .vinyl::after, .stuck .vinyl::after, #s-main .vinyl::after { animation-play-state: paused; }
+  .paused .ring-fg { opacity: .45; }
+
+  .state { font-size: 1.05rem; font-weight: 700; text-align: center; min-height: 1.5em; margin-top: -4px; }
+  .eq { display: flex; gap: 5px; align-items: flex-end; height: 26px; margin-top: -12px; }
+  .eq i { width: 6px; border-radius: 3px; background: var(--grad); animation: eq 1s ease-in-out infinite; }
+  .eq i:nth-child(2) { animation-delay: -.3s; }
+  .eq i:nth-child(3) { animation-delay: -.6s; }
+  .eq i:nth-child(4) { animation-delay: -.15s; }
+  .eq i:nth-child(5) { animation-delay: -.45s; }
+  .eq i:nth-child(6) { animation-delay: -.75s; }
+  .eq i:nth-child(7) { animation-delay: -.2s; }
+  @keyframes eq { 0%,100% { height: 20%; } 50% { height: 100%; } }
+  .paused .eq i { animation-play-state: paused; opacity: .4; }
+  .stuck .eq i { animation: none; height: 20%; opacity: .3; }
   .stuck #ctrl { display: none; }
-  .vorbei #b-toggle { display: none; }
-  .state { font-size: 1.2rem; font-weight: 700; text-align: center; min-height: 1.6em; }
+  .vorbei #b-toggle { opacity: .3; pointer-events: none; }
+
+  .ctrl { display: flex; align-items: flex-start; justify-content: center; gap: 16px; }
+  .round { flex-direction: column; gap: 7px; background: none; color: var(--text); padding: 0; width: 84px; font-size: .74rem; font-weight: 500; }
+  .round svg { width: 56px; height: 56px; padding: 16px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); }
+  .round.big svg { width: 72px; height: 72px; padding: 22px; border: 0; background: var(--grad); color: #fff; box-shadow: 0 10px 30px rgba(255,79,163,.35); }
+  .round span { color: var(--muted); }
+  #ico-play { display: none; }
+  .paused #ico-play { display: block; }
+  .paused #ico-pause { display: none; }
+  .intro #b-fwd { display: none; }
+
+  .cta { width: 100%; max-width: 330px; padding: 16px 22px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+  .cta svg { width: 22px; height: 22px; }
 
   .hint {
     display: none; background: rgba(255,79,163,.12); border: 1px solid rgba(255,79,163,.35);
-    border-radius: 16px; padding: 14px 16px; font-size: .92rem; line-height: 1.45; color: var(--text);
+    border-radius: 18px; padding: 14px 16px; font-size: .92rem; line-height: 1.45; color: var(--text);
   }
   .hint.on { display: block; }
   .hint .row { margin-top: 12px; justify-content: flex-start; }
@@ -112,37 +200,199 @@
   #scanner video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .frame {
     position: absolute; left: 50%; top: 45%; width: min(70vw, 300px); aspect-ratio: 1; transform: translate(-50%, -50%);
-    border-radius: 24px; box-shadow: 0 0 0 9999px rgba(0,0,0,.55); border: 3px solid rgba(255,255,255,.9);
+    border-radius: 26px; box-shadow: 0 0 0 9999px rgba(10,8,25,.62);
   }
+  .frame i { position: absolute; width: 46px; height: 46px; border: 4px solid #fff; }
+  .frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 26px; }
+  .frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 26px; }
+  .frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 26px; }
+  .frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 26px; }
   .frame::after {
-    content: ""; position: absolute; left: 8%; right: 8%; height: 3px; top: 10%; border-radius: 3px;
-    background: var(--pink); box-shadow: 0 0 14px var(--pink); animation: scan 1.8s ease-in-out infinite alternate;
+    content: ""; position: absolute; left: 10%; right: 10%; height: 3px; top: 10%; border-radius: 3px;
+    background: var(--grad); box-shadow: 0 0 16px var(--pink); animation: scan 1.8s ease-in-out infinite alternate;
   }
   @keyframes scan { to { top: 88%; } }
   .scan-ui { position: absolute; left: 0; right: 0; bottom: max(28px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .scan-ui p { margin: 0; color: #fff; text-shadow: 0 1px 6px #000; }
+  .scan-ui p { margin: 0; color: #fff; background: rgba(10,8,25,.72); padding: 10px 16px; border-radius: 999px; font-size: .92rem; }
 
-  /* Geräteauswahl */
-  #sheet { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; z-index: 20; align-items: flex-end; justify-content: center; }
-  #sheet.on { display: flex; }
-  .sheet-box { width: 100%; max-width: 480px; background: var(--bg2); border-radius: 22px 22px 0 0; padding: 20px 18px max(20px, env(safe-area-inset-bottom)); }
+  /* Bottom-Sheets: Geräte und Einstellungen */
+  .sheetwrap { position: fixed; inset: 0; background: rgba(5,4,15,.6); display: none; z-index: 20; align-items: flex-end; justify-content: center; }
+  .sheetwrap.on { display: flex; }
+  .sheet-box {
+    width: 100%; max-width: 480px; background: var(--sheet); border-top: 1px solid var(--line);
+    border-radius: 24px 24px 0 0; padding: 10px 18px max(20px, env(safe-area-inset-bottom)); animation: hoch .25s ease;
+  }
+  .sheet-box::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); margin: 0 auto 14px; }
+  @keyframes hoch { from { transform: translateY(40px); opacity: .4; } }
   .sheet-box h2 { margin: 0 0 12px; font-size: 1.1rem; }
-  .dev { width: 100%; justify-content: space-between; background: rgba(255,255,255,.06); color: var(--text); margin-bottom: 8px; border-radius: 14px; font-weight: 500; }
-  .dev.sel { outline: 2px solid var(--cyan); }
+  .dev { width: 100%; justify-content: space-between; background: var(--card); color: var(--text); margin-bottom: 8px; border-radius: 14px; font-weight: 500; border: 1px solid var(--line); }
+  .dev.sel { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
   .dev small { color: var(--muted); }
+  .lbl { margin: 16px 0 8px; color: var(--muted); font-size: .85rem; }
+  .seg { display: flex; gap: 4px; background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+  .seg button { flex: 1; background: transparent; color: var(--muted); border-radius: 10px; padding: 10px 4px; font-size: .84rem; font-weight: 500; }
+  .seg button.sel { background: var(--grad); color: #fff; font-weight: 700; }
+  .seg-hint { color: var(--muted); font-size: .78rem; margin: 8px 2px 0; line-height: 1.4; }
 
   #toast {
     position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 30px); opacity: 0; z-index: 30;
-    background: #fff; color: var(--bg); border-radius: 12px; padding: 10px 16px; font-size: .9rem; max-width: 90vw;
-    transition: all .25s ease; pointer-events: none; text-align: center;
+    background: #fff; color: var(--bg); border-radius: 14px; padding: 10px 16px; font-size: .9rem; max-width: 90vw;
+    transition: all .25s ease; pointer-events: none; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.35);
   }
   #toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Tab-Leiste unten */
+  .tabbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: none; justify-content: center;
+    background: rgba(22,19,43,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); padding: 6px 10px max(8px, env(safe-area-inset-bottom));
+  }
+  body.tabs .tabbar { display: flex; }
+  .tabbar-in { display: flex; width: 100%; max-width: 480px; }
+  .tab { position: relative; flex: 1; flex-direction: column; gap: 3px; background: none; color: var(--muted); padding: 6px 4px; font-size: .72rem; font-weight: 500; border-radius: 14px; }
+  .tab svg { width: 24px; height: 24px; transition: color .15s, filter .15s; }
+  .tab.on { color: var(--text); font-weight: 700; }
+  .tab.on svg { color: var(--pink); filter: drop-shadow(0 0 7px rgba(255,79,163,.65)); }
+  .tab.live::after { content: ""; position: absolute; top: 5px; left: calc(50% + 9px); width: 8px; height: 8px; border-radius: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  body.tabs main { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
+  body.tabs #toast { bottom: calc(92px + env(safe-area-inset-bottom)); }
+
+  /* Chip */
+  .chip {
+    display: inline-block; width: 1.05em; height: 1.05em; border-radius: 50%; flex: none; vertical-align: -.17em;
+    background: radial-gradient(circle, var(--yellow) 0 40%, rgba(255,255,255,.95) 41% 47%, var(--yellow) 48%);
+    border: 2px dashed rgba(255,255,255,.85); box-shadow: 0 0 8px rgba(255,210,63,.45);
+  }
+  .ico-chip { display: none; font-size: 1.25rem; }
+  .pk-cta .ico-qr { display: none; }
+  .pk-cta .ico-chip { display: inline-block; }
+  .cta.pk-cta { background: var(--grad); color: #fff; }
+
+  /* Jahr-Poker */
+  .pk, .rules { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+  .pk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .pk h2, .rules h2 { margin: 2px 0 0; font-size: 1.55rem; letter-spacing: -.01em; line-height: 1.15; }
+  .pk h2 span, .rules h2 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .kicker { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); }
+  .sub.left { text-align: left; }
+  .c { text-align: center; }
+  .small { font-size: .8rem; }
+  .pot { display: flex; align-items: center; gap: 10px; background: rgba(255,210,63,.10); border: 1px solid rgba(255,210,63,.35); border-radius: 16px; padding: 8px 14px 8px 12px; }
+  .pot .chip { font-size: 1.6rem; }
+  .pot b { display: block; font-size: 1.35rem; line-height: 1; }
+  .pot small { color: var(--muted); font-size: .68rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
+  .lbl.first { margin-top: 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .nrow { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .nrow .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .txt { font: inherit; width: 100%; min-width: 0; background: rgba(0,0,0,.22); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; font-size: 1rem; outline: none; }
+  .txt:focus, .yr:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(255,79,163,.22); }
+  .x { background: none; color: var(--muted); padding: 6px 8px; font-size: 1rem; font-weight: 500; }
+  .x:disabled { opacity: .25; }
+  .btn-small { padding: 9px 16px; font-size: .88rem; }
+  .stepper { display: flex; align-items: center; gap: 8px; }
+  .stepper button { width: 40px; height: 40px; padding: 0; border-radius: 50%; background: var(--card); color: var(--text); border: 1px solid var(--line); font-size: 1.3rem; }
+  .stepper b { min-width: 40px; text-align: center; font-size: 1.2rem; }
+
+  .ph {
+    background: linear-gradient(160deg, rgba(140,108,255,.17), rgba(255,79,163,.07));
+    border: 1px solid rgba(255,255,255,.12); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px;
+  }
+  .ph h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+  .ph p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.45; }
+  .ph .cta { align-self: center; }
+  .ph .btn-ghost { align-self: center; }
+  .ph .lbl { margin: 4px 0 0; }
+  .who { display: flex; align-items: center; gap: 12px; }
+  .who p { margin-top: 2px; }
+  .handoff { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 8px 0 4px; }
+  .handoff h3 { font-size: 1.35rem; margin-top: 6px; }
+  .jahr-gross { font-size: 3rem; font-weight: 700; text-align: center; line-height: 1; letter-spacing: .03em;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .gold-t { color: var(--yellow) !important; font-weight: 700; }
+  .ph p.c { text-align: center; }
+
+  .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: .85rem; color: #16132B; flex: none; }
+  .av.lg { width: 46px; height: 46px; font-size: 1.15rem; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
+  .av.xl { width: 78px; height: 78px; font-size: 2rem; box-shadow: 0 0 0 4px rgba(255,255,255,.12), 0 0 40px rgba(255,79,163,.35); }
+
+  .pl { display: flex; flex-direction: column; gap: 6px; }
+  .p, .rk { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 14px; background: rgba(255,255,255,.04); border: 1px solid transparent; }
+  .p.an { border-color: rgba(255,79,163,.55); background: rgba(255,79,163,.09); }
+  .p.win { border-color: rgba(91,228,155,.6); background: rgba(91,228,155,.10); }
+  .p.raus, .p.weg { opacity: .45; }
+  .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nm small { display: block; color: var(--muted); font-size: .72rem; }
+  .cnt { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .plus { color: #5BE49B; font-size: .82rem; }
+  .minus { color: var(--pink); font-size: .82rem; }
+
+  .bets { display: flex; gap: 10px; }
+  .bets button { flex: 1; flex-direction: column; gap: 0; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 16px; padding: 10px 6px; font-size: 1.5rem; line-height: 1.1; }
+  .bets button.sel { background: var(--grad); border-color: transparent; color: #fff; box-shadow: 0 8px 24px rgba(255,79,163,.3); }
+  .bets small { font-size: .7rem; font-weight: 500; opacity: .8; }
+  .bets button:disabled { opacity: .25; }
+  .dec { display: flex; align-items: center; gap: 10px; }
+  .seg.sm { flex: none; padding: 3px; border-radius: 12px; }
+  .seg.sm button { padding: 9px 11px; font-size: .8rem; flex: none; }
+  .seg button.gold.sel { background: var(--yellow); color: #16132B; }
+  .yr {
+    font: inherit; font-weight: 700; font-size: 2.6rem; text-align: center; letter-spacing: .1em; width: 100%;
+    background: rgba(0,0,0,.28); color: var(--text); border: 1px solid var(--line); border-radius: 18px; padding: 10px; outline: none;
+  }
+  .yr::placeholder { color: rgba(255,255,255,.18); letter-spacing: .05em; }
+
+  .tl { display: flex; flex-direction: column; gap: 5px; }
+  .tl > div { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 12px; background: rgba(0,0,0,.2); font-size: .92rem; }
+  .tl .w { background: rgba(91,228,155,.13); box-shadow: inset 0 0 0 1px rgba(91,228,155,.5); }
+  .tl .f { opacity: .5; }
+  .tl .d { color: var(--muted); font-size: .8rem; min-width: 52px; text-align: right; }
+  .rank { display: flex; flex-direction: column; gap: 6px; }
+  .rk.gold { border-color: rgba(255,210,63,.6); background: rgba(255,210,63,.10); }
+  .rk .nr { width: 22px; color: var(--muted); }
+  .trophy { font-size: 3rem; text-align: center; line-height: 1; filter: drop-shadow(0 0 18px rgba(255,210,63,.55)); }
+  .link.warn { color: var(--pink); font-weight: 700; }
+
+  /* Mini-Player im Poker */
+  .mini { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 16px; }
+  .mini[hidden] { display: none; }
+  .mini .ms { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .mini .ms b { font-size: 1rem; line-height: 1.2; }
+  .mini .ms small { color: var(--muted); font-size: .74rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mini button { width: 42px; height: 42px; padding: 0; border-radius: 50%; background: var(--card); color: var(--text); border: 1px solid var(--line); }
+  .mini button.pp { background: var(--grad); color: #fff; border: 0; }
+  .mini svg { width: 18px; height: 18px; }
+  .mi-play { display: none; }
+  .paused .mi-play { display: block; }
+  .paused .mi-pause { display: none; }
+  .stuck .mini button { opacity: .3; pointer-events: none; }
+
+  /* Spielmodi */
+  details.rule { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; scroll-margin-top: 16px; }
+  details.rule[open] { background: rgba(255,255,255,.075); }
+  details.rule summary { list-style: none; cursor: pointer; padding: 14px 14px 14px 14px; display: flex; align-items: center; gap: 12px; }
+  details.rule summary::-webkit-details-marker { display: none; }
+  details.rule summary::after { content: ""; margin-left: auto; width: 9px; height: 9px; flex: none; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .2s; margin-right: 6px; }
+  details.rule[open] summary::after { transform: rotate(45deg); }
+  .ri { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; flex: none; }
+  .ri svg { width: 22px; height: 22px; }
+  summary b { display: block; font-size: 1rem; }
+  summary small { color: var(--muted); font-size: .78rem; }
+  .rule-body { padding: 0 16px 16px; color: #DCD8F5; font-size: .9rem; line-height: 1.55; }
+  .rule-body ol, .rule-body ul { padding-left: 20px; margin: 4px 0 8px; }
+  .rule-body li { margin: 5px 0; }
+  .rule-body li::marker { color: var(--pink); font-weight: 700; }
+  .rule-body .rh { margin: 12px 0 2px; font-weight: 700; color: var(--text); font-size: .85rem; }
+  .rule-body p { margin: 6px 0; }
+  .rule-body .row { justify-content: flex-start; margin-top: 12px; }
+  .rule-body .tip { background: rgba(41,211,242,.08); border: 1px solid rgba(41,211,242,.28); border-radius: 12px; padding: 9px 12px; color: var(--text); font-size: .84rem; }
 </style>
 </head>
 <body>
+<div class="glow g1" aria-hidden="true"></div>
+<div class="glow g2" aria-hidden="true"></div>
 <main>
-  <h1 id="titel">Song-Zeitreise</h1>
-
   <!-- Einrichtung fehlt -->
   <section class="screen" id="s-setup">
     <div class="center">
@@ -154,12 +404,13 @@
   <!-- Login -->
   <section class="screen" id="s-login">
     <div class="center">
-      <p class="sub">Karten scannen, Song erraten, auf dem Zeitstrahl einsortieren.</p>
+      <div class="vinyl hero" aria-hidden="true"><div class="vinyl-label"></div></div>
+      <p class="tagline">Karte scannen.<br>Song hören.<br><span>Jahr raten.</span></p>
       <button class="btn-spotify" id="b-login">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21Zm4.8 15.1a.7.7 0 0 1-.9.2c-2.5-1.5-5.6-1.8-9.3-1a.7.7 0 1 1-.3-1.3c4-.9 7.5-.5 10.3 1.2.3.2.4.6.2.9Zm1.3-2.9a.8.8 0 0 1-1.1.3c-2.8-1.7-7.1-2.2-10.5-1.2a.8.8 0 1 1-.5-1.6c3.8-1.1 8.6-.6 11.8 1.4.4.2.5.7.3 1.1Zm.1-3c-3.4-2-9-2.2-12.2-1.2a1 1 0 1 1-.6-1.9c3.7-1.1 9.9-.9 13.8 1.4a1 1 0 0 1-1 1.7Z"/></svg>
         Mit Spotify verbinden
       </button>
-      <p class="sub" style="font-size:.82rem">Spotify Premium nötig. Die Songs laufen in deiner Spotify-App.</p>
+      <p class="sub small">Spotify Premium nötig. Die Songs laufen in deiner Spotify-App.</p>
     </div>
   </section>
 
@@ -167,12 +418,21 @@
   <section class="screen" id="s-main">
     <div class="center">
       <button class="disc" id="b-scan" aria-label="Karte scannen">
-        <span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
-          Karte scannen
+        <span class="disc-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
+          <b>Karte<br>scannen</b>
         </span>
       </button>
-      <button class="pill" id="b-device">Wiedergabe auf: <b id="dev-name">automatisch</b> ▾</button>
+      <div class="chips">
+        <button class="pill" id="b-device" aria-label="Wiedergabegerät wählen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          <b id="dev-name">automatisch</b> ▾
+        </button>
+        <button class="pill" id="b-settings" aria-label="Einstellungen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>
+          <b id="set-name">30 s · zufällige Stelle</b>
+        </button>
+      </div>
       <div class="hint" id="hint-main"></div>
     </div>
     <div class="foot">
@@ -183,38 +443,222 @@
   <!-- Song läuft -->
   <section class="screen" id="s-play">
     <div class="center">
-      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="player">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FF4FA3"/><stop offset=".55" stop-color="#8C6CFF"/><stop offset="1" stop-color="#29D3F2"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="56"/>
+          <circle class="ring-fg" id="ring" cx="60" cy="60" r="56" pathLength="100"/>
+        </svg>
+        <div class="vinyl"><div class="vinyl-label"><b id="sek">30</b><small id="sek-unit">Sek.</small></div></div>
+      </div>
       <div class="state" id="state">Starte …</div>
-      <div class="row" id="ctrl">
-        <button class="btn-ghost" id="b-toggle">Pause</button>
-        <button class="btn-ghost" id="b-restart">↺ Nochmal</button>
-        <button class="btn-ghost" id="b-fwd">Andere Stelle</button>
+      <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ctrl" id="ctrl">
+        <button class="round" id="b-restart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+          <span>Nochmal</span>
+        </button>
+        <button class="round big" id="b-toggle">
+          <svg id="ico-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
+          <svg id="ico-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2Z"/></svg>
+          <span id="toggle-label">Pause</span>
+        </button>
+        <button class="round" id="b-fwd">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span>Andere Stelle</span>
+        </button>
       </div>
       <div class="hint" id="hint-play"></div>
-      <button id="b-next">Nächste Karte scannen</button>
+      <button class="cta" id="b-next">
+        <svg class="ico-qr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>
+        <i class="chip ico-chip" aria-hidden="true"></i>
+        <span id="cta-text">Nächste Karte scannen</span>
+      </button>
     </div>
     <div class="foot">
       <button class="link" id="b-home">Zurück</button>
     </div>
   </section>
+
+  <!-- Jahr-Poker -->
+  <section class="screen" id="s-poker">
+    <div class="pk">
+      <div class="mini" id="mini" hidden>
+        <span class="ms"><b id="mini-sek"></b><small id="mini-state"></small></span>
+        <button id="mini-restart" aria-label="Nochmal von vorn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+        <button class="pp" id="mini-toggle" aria-label="Pause oder weiter">
+          <svg class="mi-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>
+          <svg class="mi-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9.5 4.3A1 1 0 0 0 8 5.2Z"/></svg>
+        </button>
+      </div>
+      <div id="pk-root" class="pk"></div>
+    </div>
+  </section>
+
+  <!-- Spielmodi -->
+  <section class="screen" id="s-regeln">
+    <div class="rules">
+      <div class="pk-head"><div><p class="kicker">Spielmodi</p><h2>So könnt ihr <span>spielen</span></h2></div></div>
+
+      <details class="rule" id="r-klassisch">
+        <summary>
+          <span class="ri" style="background:rgba(41,211,242,.15);color:#29D3F2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h20"/><circle cx="6" cy="12" r="2.6" fill="#16132B"/><circle cx="12" cy="12" r="2.6" fill="#16132B"/><circle cx="18" cy="12" r="2.6" fill="currentColor"/></svg></span>
+          <span><b>Klassisch</b><small>Wie das Original · ab 2 Personen</small></span>
+        </summary>
+        <div class="rule-body">
+          <ol>
+            <li>Jeder legt eine Startkarte mit dem Jahr nach oben vor sich und bekommt 2 Chips.</li>
+            <li>Wer dran ist, scannt eine Karte und hört den Song. Dann legt er sie in seinen Zeitstrahl: vor, hinter oder zwischen die Karten, die schon liegen.</li>
+            <li>Umdrehen. Stimmt die Stelle, bleibt die Karte liegen. Sonst kommt sie weg.</li>
+            <li>Wer zuerst 10 Karten im Zeitstrahl hat, gewinnt.</li>
+          </ol>
+          <p class="rh">Chips</p>
+          <ul>
+            <li>Interpret und Titel richtig genannt: +1 Chip.</li>
+            <li>1 Chip: Song überspringen und die nächste Karte scannen.</li>
+            <li>1 Chip: „Hitster!“ rufen, wenn jemand falsch liegt, und die Stelle nennen, an die die Karte gehört. Stimmt das, bekommst du die Karte.</li>
+            <li>3 Chips: die oberste Karte ohne Raten direkt in den eigenen Zeitstrahl legen.</li>
+          </ul>
+          <div class="row"><button class="btn-ghost btn-small" data-act="set-standard">30 s · zufällige Stelle einstellen</button></div>
+        </div>
+      </details>
+
+      <details class="rule" id="r-poker">
+        <summary>
+          <span class="ri" style="background:rgba(255,210,63,.15);color:#FFD23F"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+          <span><b>Jahr-Poker</b><small>Schätzen und bluffen · 2 bis 8 Personen</small></span>
+        </summary>
+        <div class="rule-body">
+          <p>Jeder startet mit 5 Chips. Die App zählt mit und sagt, wer dran ist.</p>
+          <ol>
+            <li>Wer ansagt, scannt die Karte. Alle hören zu.</li>
+            <li>Jeder tippt geheim ein Jahr: im Handy, das reihum geht, oder auf einem Zettel.</li>
+            <li>Der Ansager setzt 1 bis 3 Chips. Reihum entscheiden die anderen: mitgehen mit dem gleichen Einsatz oder aussteigen, das kostet nichts.</li>
+            <li>Karte umdrehen. Wer von den Verbliebenen am nächsten dran ist, bekommt alle Chips aus der Mitte. Genau richtig bringt 1 Chip extra.</li>
+          </ol>
+          <p class="rh">Sonderfälle</p>
+          <ul>
+            <li>Gleichstand: Die Mitte wird geteilt. Was nicht aufgeht, bleibt für die nächste Runde liegen.</li>
+            <li>Steigen alle anderen aus, bekommt der Ansager die Mitte.</li>
+            <li>Weniger Chips als der Einsatz? Dann gehst du mit allem mit, was du hast, und kannst trotzdem die ganze Mitte gewinnen.</li>
+            <li>Wer keine Chips mehr hat, ist raus. Der Ansager wechselt jede Runde.</li>
+          </ul>
+          <p>Nach 15 Runden gewinnt, wer die meisten Chips hat. Chips und Runden könnt ihr vor dem Spiel ändern.</p>
+          <p class="tip">Eure Hitster-Chips könnt ihr dabei echt in die Mitte schieben. Gezählt wird in der App.</p>
+          <div class="row"><button class="btn-ghost btn-small" data-act="zu-poker">Jahr-Poker starten</button></div>
+        </div>
+      </details>
+
+      <details class="rule" id="r-intro">
+        <summary>
+          <span class="ri" style="background:rgba(255,79,163,.15);color:#FF4FA3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg></span>
+          <span><b>Intro-Duell</b><small>Wer erkennt’s zuerst? · ab 2 Personen</small></span>
+        </summary>
+        <div class="rule-body">
+          <ol>
+            <li>Stellt die App auf 15 Sekunden und „Von Anfang“ (Knopf unten). Jeder startet mit 2 Chips.</li>
+            <li>Einer scannt, alle hören. Wer zuerst Titel oder Interpret richtig ruft, bekommt die Karte und legt sie in seinen Zeitstrahl. Liegt sie falsch, kommt sie weg.</li>
+            <li>Titel und Interpret beide richtig: +1 Chip.</li>
+            <li>Falsch gerufen kostet 1 Chip. Wer keine Chips hat, darf beim nächsten Song nicht rufen.</li>
+            <li>Wer zuerst 10 Karten hat, gewinnt.</li>
+          </ol>
+          <div class="row"><button class="btn-ghost btn-small" data-act="set-intro">15 s · von Anfang einstellen</button></div>
+        </div>
+      </details>
+
+      <details class="rule" id="r-koop">
+        <summary>
+          <span class="ri" style="background:rgba(91,228,155,.15);color:#5BE49B"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.3a4.2 4.2 0 0 1 7.5 2.5C19.5 15.4 12 20 12 20Z"/></svg></span>
+          <span><b>Gemeinsam gegen die Zeit</b><small>Kooperativ · ab 1 Person</small></span>
+        </summary>
+        <div class="rule-body">
+          <ol>
+            <li>Ihr baut zusammen einen Zeitstrahl und beratet euch bei jeder Karte.</li>
+            <li>Ihr startet mit 3 Chips als Leben.</li>
+            <li>Karte falsch einsortiert: 1 Chip weg, die Karte auch.</li>
+            <li>Interpret und Titel richtig: 1 Chip zurück, höchstens bis 5.</li>
+            <li>Sind alle Chips weg, zählt ihr die Karten im Zeitstrahl. Das ist euer Rekord, den ihr beim nächsten Mal schlagen wollt.</li>
+          </ol>
+        </div>
+      </details>
+
+      <details class="rule" id="r-sammler">
+        <summary>
+          <span class="ri" style="background:rgba(140,108,255,.18);color:#B19BFF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg></span>
+          <span><b>Jahrzehnt-Sammler</b><small>Farben sammeln · 2 bis 6 Personen</small></span>
+        </summary>
+        <div class="rule-body">
+          <p>Ziel: als Erster eine Karte in jeder Jahrzehnt-Farbe vor sich liegen haben, von den 60ern bis zu den 20ern. Das sind 7 Farben.</p>
+          <ol>
+            <li>Wer dran ist, scannt, hört und sagt das Jahrzehnt an.</li>
+            <li>Richtig: Karte behalten. Falsch: Die anderen dürfen reihum raten, wer zuerst richtig liegt, bekommt sie.</li>
+            <li>Eine doppelte Farbe kannst du gegen 1 Chip tauschen. Die Karte geht zurück in die Schachtel.</li>
+            <li>Für 3 Chips nimmst du einem Mitspieler eine Farbe ab, die dir noch fehlt.</li>
+          </ol>
+          <p>Die seltenen Karten aus den 50ern sind Joker und zählen für jede Farbe.</p>
+        </div>
+      </details>
+    </div>
+  </section>
 </main>
+
+<!-- Tab-Leiste -->
+<nav class="tabbar" aria-label="Bereiche">
+  <div class="tabbar-in">
+    <button class="tab" data-tab="spielen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" opacity=".45"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      <span>Spielen</span>
+    </button>
+    <button class="tab" data-tab="poker">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+      <span>Jahr-Poker</span>
+    </button>
+    <button class="tab" data-tab="regeln">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 8h7M9 11.5h5"/></svg>
+      <span>Spielmodi</span>
+    </button>
+  </div>
+</nav>
 
 <!-- Kamera -->
 <div id="scanner">
   <video id="video" playsinline muted autoplay></video>
-  <div class="frame"></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
   <div class="scan-ui">
     <p>QR-Code der Karte in den Rahmen halten</p>
-    <button class="btn-ghost" id="b-cancel" style="background:rgba(0,0,0,.55);color:#fff">Abbrechen</button>
+    <button class="btn-ghost" id="b-cancel" style="background:rgba(10,8,25,.72);color:#fff">Abbrechen</button>
   </div>
 </div>
 
 <!-- Geräteauswahl -->
-<div id="sheet">
+<div id="sheet" class="sheetwrap">
   <div class="sheet-box">
     <h2>Wo soll die Musik laufen?</h2>
     <div id="dev-list"></div>
     <div class="row" style="margin-top:6px"><button class="btn-ghost" id="b-sheet-close">Fertig</button></div>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div id="settings" class="sheetwrap">
+  <div class="sheet-box">
+    <h2>Einstellungen</h2>
+    <p class="lbl">Wie lange läuft ein Song?</p>
+    <div class="seg" id="seg-len">
+      <button data-v="15000">15 s</button><button data-v="30000">30 s</button><button data-v="60000">60 s</button><button data-v="0">Ganz</button>
+    </div>
+    <p class="lbl">Wo startet der Song?</p>
+    <div class="seg" id="seg-start">
+      <button data-v="zufall">Zufällige Stelle</button><button data-v="anfang">Von Anfang</button>
+    </div>
+    <p class="seg-hint">„Von Anfang“ ist gut fürs Intro-Raten: Wer den Song nach den ersten Sekunden erkennt, gewinnt.</p>
+    <div class="row" style="margin-top:14px"><button class="btn-ghost" id="b-settings-close">Fertig</button></div>
   </div>
 </div>
 
@@ -230,7 +674,8 @@
   const REDIRECT_URI = location.origin + location.pathname.replace(/index\.html$/, "");
   const SCOPES = "user-read-playback-state user-modify-playback-state";
   const API = "https://api.spotify.com/v1";
-  const K = { token: "sz_token", device: "sz_device", verifier: "sz_verifier", state: "sz_state", pending: "sz_pending" };
+  const K = { token: "sz_token", device: "sz_device", verifier: "sz_verifier", state: "sz_state", pending: "sz_pending",
+              len: "sz_len", start: "sz_start" };
 
   // ---------- kleine Helfer ----------
   const $ = (id) => document.getElementById(id);
@@ -248,9 +693,25 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove("on"), ms);
   }
+  let P = null;              // laufendes Jahr-Poker-Spiel
+  let musikScreen = "main";  // wohin der Spielen-Tab zurückführt
+  const TAB_VON = { main: "spielen", play: "spielen", poker: "poker", regeln: "regeln" };
   function show(name) {
     document.querySelectorAll(".screen").forEach((s) => s.classList.toggle("on", s.id === "s-" + name));
-    if (name === "main" || name === "play") keepAwake();
+    if (name === "main" || name === "play") musikScreen = name;
+    if (name === "main" || name === "play" || name === "poker") keepAwake();
+    const tab = TAB_VON[name];
+    document.body.classList.toggle("tabs", !!tab);
+    document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.dataset.tab === tab));
+    if (name === "play") ctaAktualisieren();
+    if (name === "poker") pokerRender();
+    tabPunkt();
+    window.scrollTo(0, 0);
+  }
+  function status(text) {
+    $("state").textContent = text;
+    const m = $("mini-state");
+    if (m) m.textContent = text;
   }
   function hint(where, html) {
     const h = $(where);
@@ -261,7 +722,6 @@
     return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  if (CFG.titel) { $("titel").textContent = CFG.titel; document.title = CFG.titel; }
 
   // ---------- Bildschirm anlassen ----------
   let wakeLock = null;
@@ -420,20 +880,32 @@
   }
 
   // ---------- Abspielen ----------
-  const AUSSCHNITT_MS = 30000;   // so lange läuft jeder Song (zufällige Stelle); 0 = ganzer Song
+  // Länge und Startpunkt stellt man in der App ein (Knopf mit der Uhr), gespeichert im Browser
+  function laenge() { const v = store.get(K.len); return v === null || isNaN(+v) ? 30000 : +v; }   // 0 = ganzer Song
+  function intro() { return store.get(K.start) === "anfang"; }
   let current = null, deviceId = null, paused = false, waitingForDevice = false;
-  let dauer = 0, startPos = 0, rest = AUSSCHNITT_MS, endeUm = 0, endeTimer = null, anzeigeTimer = null;
+  let dauer = 0, startPos = 0, rest = 0, endeUm = 0, endeTimer = null, anzeigeTimer = null;
 
   function stopTimer() {
     clearTimeout(endeTimer); clearInterval(anzeigeTimer);
     endeTimer = anzeigeTimer = null;
   }
+  function ringZeigen(anteil, zahl, einheit) {
+    $("ring").style.strokeDashoffset = String(100 - Math.max(0, Math.min(1, anteil)) * 100);
+    $("ring").style.visibility = anteil > 0.004 ? "visible" : "hidden";   // kein Punkt bei 0
+    $("sek").textContent = zahl;
+    $("sek-unit").textContent = einheit;
+    const m = $("mini-sek");
+    if (m) m.textContent = einheit ? zahl + " s" : zahl;
+  }
   function zeigeRest() {
-    $("state").textContent = "♪ noch " + Math.max(0, Math.ceil((endeUm - Date.now()) / 1000)) + " s";
+    const ms = Math.max(0, endeUm - Date.now());
+    ringZeigen(ms / (laenge() || 1), String(Math.ceil(ms / 1000)), "Sek.");
   }
   function startTimer() {
     stopTimer();
-    if (!AUSSCHNITT_MS) { $("state").textContent = "♪ Song läuft"; return; }
+    status(intro() ? "♪ Intro läuft" : "♪ Song läuft");
+    if (!laenge()) { ringZeigen(1, "♪", ""); return; }
     endeUm = Date.now() + rest;
     zeigeRest();
     anzeigeTimer = setInterval(zeigeRest, 250);
@@ -444,13 +916,14 @@
     rest = 0;
     paused = true;
     document.body.classList.add("paused", "vorbei");
-    $("state").textContent = "Zeit um!";
+    status(pokerLaeuft() ? "Zeit um! Jetzt Jahr tippen." : "Zeit um! Jetzt einsortieren.");
+    ringZeigen(0, "0", "Sek.");
     if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
     await control("PUT", "/me/player/pause");
   }
   function zufallsStart() {
-    if (!AUSSCHNITT_MS || !dauer) return 0;
-    const max = dauer - AUSSCHNITT_MS - 3000;   // nicht bis ganz ans Songende
+    if (intro() || !laenge() || !dauer) return 0;
+    const max = dauer - laenge() - 3000;   // nicht bis ganz ans Songende
     return max > 0 ? Math.floor(Math.random() * max) : 0;
   }
   function spielenAb(devId, pos) {
@@ -459,15 +932,15 @@
   function laeuft() {
     paused = false;
     document.body.classList.remove("paused", "vorbei");
-    $("b-toggle").textContent = "Pause";
-    rest = AUSSCHNITT_MS;
+    $("toggle-label").textContent = "Pause";
+    rest = laenge();
     startTimer();
   }
 
   function noDeviceHint() {
     waitingForDevice = true;
     document.body.classList.add("stuck");
-    $("state").textContent = "Kein Spotify-Gerät gefunden";
+    status("Kein Spotify-Gerät gefunden");
     hint("hint-play",
       "Spotify ist auf dem Handy gerade nicht erreichbar. Öffne kurz die <b>Spotify-App</b> " +
       "(einmal Play/Pause reicht) und komm dann hierher zurück, der Song startet dann automatisch." +
@@ -484,12 +957,14 @@
     show("play");
     document.body.classList.remove("paused", "stuck", "vorbei");
     hint("hint-play", "");
-    $("state").textContent = "Starte …";
-    $("b-toggle").textContent = "Pause";
+    status("Starte …");
+    document.body.classList.toggle("intro", intro() || !laenge());
+    ringZeigen(1, laenge() ? String(laenge() / 1000) : "♪", laenge() ? "Sek." : "");
+    $("toggle-label").textContent = "Pause";
     try {
       // Songlänge für den Zufallsstart holen (der Titel wird nirgends angezeigt)
       dauer = 0;
-      if (AUSSCHNITT_MS) {
+      if (laenge() && !intro()) {
         const t = await api("GET", "/tracks/" + encodeURIComponent(id));
         if (t.ok) dauer = (await t.json()).duration_ms || 0;
       }
@@ -512,7 +987,7 @@
       api("PUT", "/me/player/repeat?state=track&device_id=" + encodeURIComponent(dev.id)).catch(() => {});
     } catch (e) {
       if (e instanceof AuthError) { store.set(K.pending, id); return logout(); }
-      $("state").textContent = "Hat nicht geklappt";
+      status("Hat nicht geklappt");
       document.body.classList.add("stuck");
       hint("hint-play", esc(e.message) + "<div class='row'><button class='btn-ghost' id='b-retry'>Nochmal versuchen</button></div>");
       $("b-retry").onclick = () => play(current);
@@ -524,7 +999,7 @@
       const q = (path.includes("?") ? "&" : "?") + (deviceId ? "device_id=" + encodeURIComponent(deviceId) : "");
       const res = await api(method, path + (deviceId ? q : ""));
       if (!res.ok) throw new Error(await errorText(res));
-      if (okText) $("state").textContent = okText;
+      if (okText) status(okText);
       return true;
     } catch (e) {
       if (e instanceof AuthError) return logout();
@@ -539,11 +1014,11 @@
       stopTimer();
       if (await control("PUT", "/me/player/pause", "Pausiert")) {
         rest = merk;
-        paused = true; document.body.classList.add("paused"); $("b-toggle").textContent = "Weiter";
+        paused = true; document.body.classList.add("paused"); $("toggle-label").textContent = "Weiter";
       } else { rest = merk; startTimer(); }
     } else {
       if (await control("PUT", "/me/player/play")) {
-        paused = false; document.body.classList.remove("paused"); $("b-toggle").textContent = "Pause";
+        paused = false; document.body.classList.remove("paused"); $("toggle-label").textContent = "Pause";
         startTimer();
       }
     }
@@ -563,6 +1038,9 @@
       toast(e.message || "Fehler");
     }
   }
+
+  // Jede neu gescannte Karte läuft hier durch (Jahr-Poker merkt sich so den Song der Runde)
+  function gescannt(id) { pokerKarte(id); play(id); }
 
   // ---------- QR-Scanner ----------
   const video = $("video");
@@ -637,7 +1115,7 @@
         if (id) {
           if (navigator.vibrate) navigator.vibrate(60);
           closeScanner();
-          play(id);
+          gescannt(id);
           return;
         }
         if (Date.now() - lastUnknown > 2500) { lastUnknown = Date.now(); toast("Diese Karte gehört nicht zum Spiel."); }
@@ -650,7 +1128,7 @@
   $("b-login").onclick = login;
   $("b-logout").onclick = logout;
   $("b-scan").onclick = openScanner;
-  $("b-next").onclick = openScanner;
+  $("b-next").onclick = () => (pokerLaeuft() ? show("poker") : openScanner());
   $("b-cancel").onclick = closeScanner;
   $("b-toggle").onclick = toggle;
   $("b-restart").onclick = () => nochmal(false);
@@ -665,7 +1143,7 @@
     const id = trackId(location.hash);
     if (!id) return;
     history.replaceState(null, "", REDIRECT_URI);
-    if (await accessToken()) play(id);
+    if (await accessToken()) gescannt(id);
     else { store.set(K.pending, id); show("login"); }
   });
 
@@ -675,6 +1153,434 @@
     // zurück aus der Spotify-App: wartenden Song jetzt starten
     if (waitingForDevice && current) setTimeout(() => play(current), 600);
   });
+
+  // ---------- Einstellungen ----------
+  function einstellungenAnwenden() {
+    const l = laenge();
+    $("set-name").textContent = (l ? l / 1000 + " s" : "ganzer Song") + " · " + (intro() ? "ab Anfang" : "zufällige Stelle");
+    document.body.classList.toggle("intro", intro() || !l);   // "Andere Stelle" ergibt dann keinen Sinn
+    document.querySelectorAll("#seg-len button").forEach((b) => b.classList.toggle("sel", +b.dataset.v === l));
+    document.querySelectorAll("#seg-start button").forEach((b) => b.classList.toggle("sel", b.dataset.v === (intro() ? "anfang" : "zufall")));
+  }
+  document.querySelectorAll("#seg-len button").forEach((b) => (b.onclick = () => { store.set(K.len, b.dataset.v); einstellungenAnwenden(); }));
+  document.querySelectorAll("#seg-start button").forEach((b) => (b.onclick = () => { store.set(K.start, b.dataset.v); einstellungenAnwenden(); }));
+  $("b-settings").onclick = () => { einstellungenAnwenden(); $("settings").classList.add("on"); };
+  $("b-settings-close").onclick = () => $("settings").classList.remove("on");
+  $("settings").onclick = (e) => { if (e.target.id === "settings") $("settings").classList.remove("on"); };
+  einstellungenAnwenden();
+
+  // ---------- Tabs ----------
+  function tabPunkt() {
+    const t = document.querySelector('.tab[data-tab="poker"]');
+    if (t) t.classList.toggle("live", pokerLaeuft() && !$("s-poker").classList.contains("on"));
+  }
+  function ctaAktualisieren() {
+    const pk = pokerLaeuft();
+    $("b-next").classList.toggle("pk-cta", pk);
+    $("cta-text").textContent = pk ? "Weiter zu Jahr-Poker" : "Nächste Karte scannen";
+  }
+  function zeigeRegel(id) {
+    show("regeln");
+    const d = $(id);
+    if (!d) return;
+    d.open = true;
+    setTimeout(() => d.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  }
+  document.querySelectorAll(".tab").forEach((t) => (t.onclick = () => {
+    const tab = t.dataset.tab;
+    if (tab !== "spielen") return show(tab);
+    if (musikScreen === "play" && current) show("play");
+    else { show("main"); updateDeviceLabel(); }
+  }));
+  $("s-regeln").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    if (b.dataset.act === "set-intro") {
+      store.set(K.len, "15000"); store.set(K.start, "anfang"); einstellungenAnwenden();
+      toast("Eingestellt: 15 Sekunden, von Anfang");
+    } else if (b.dataset.act === "set-standard") {
+      store.set(K.len, "30000"); store.set(K.start, "zufall"); einstellungenAnwenden();
+      toast("Eingestellt: 30 Sekunden, zufällige Stelle");
+    } else if (b.dataset.act === "zu-poker") show("poker");
+  });
+
+  // ---------- Jahr-Poker ----------
+  // Spielstand liegt im Browser (sz_poker), damit nichts verloren geht, wenn das Handy die Seite neu lädt.
+  const PK = "sz_poker", PK_SETUP = "sz_poker_setup";
+  const FARBEN = ["#FF4FA3", "#29D3F2", "#FFD23F", "#B19BFF", "#5BE49B", "#FF9A5C", "#E9E6FF", "#FF6B6B"];
+  const MAX_JAHR = new Date().getFullYear();
+  const CHIP = '<i class="chip" aria-hidden="true"></i>';
+  const QR_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3"/></svg>';
+  let undo = [], beendenBis = 0;
+
+  try { P = JSON.parse(store.get(PK) || "null"); } catch { P = null; }
+  if (P && (!Array.isArray(P.spieler) || !P.phase)) P = null;
+  let S = { namen: ["", ""], chips: 5, runden: 15, modus: "handy" };
+  try { S = Object.assign(S, JSON.parse(store.get(PK_SETUP) || "{}")); } catch {}
+  if (!Array.isArray(S.namen) || S.namen.length < 2) S.namen = ["", ""];
+
+  function pkSpeichern() { if (P) store.set(PK, JSON.stringify(P)); else store.del(PK); }
+  function setupSpeichern() { store.set(PK_SETUP, JSON.stringify(S)); }
+  function pokerLaeuft() { return !!P && P.phase !== "ende"; }
+  function aendern(fn, mitUndo = true) {
+    if (mitUndo && P) { undo.push(JSON.stringify(P)); if (undo.length > 40) undo.shift(); }
+    fn();
+    pkSpeichern(); pokerRender(); tabPunkt();
+  }
+  function rueckgaengig() {
+    const s = undo.pop();
+    if (!s) return;
+    P = JSON.parse(s);
+    pkSpeichern(); pokerRender(); tabPunkt();
+    toast("Rückgängig gemacht");
+  }
+
+  const nameVon = (i) => esc(P.spieler[i].name);
+  const chipsWort = (n) => (n === 1 ? "1 Chip" : n + " Chips");
+  const liste = (a) => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " und " + a[a.length - 1]);
+  function av(i, cls = "") {
+    const b = Array.from(P.spieler[i].name.trim())[0] || "?";
+    return `<span class="av ${cls}" style="background:${FARBEN[i % FARBEN.length]}">${esc(b.toUpperCase())}</span>`;
+  }
+  function reihe() {   // aktive Spieler der Runde, beginnend beim Ansager
+    const k = P.aktiv.indexOf(P.ansager);
+    return k < 0 ? P.aktiv.slice() : P.aktiv.slice(k).concat(P.aktiv.slice(0, k));
+  }
+  const andere = () => reihe().filter((i) => i !== P.ansager);
+
+  function neuesSpiel(namen, chips, runden, modus) {
+    undo = [];
+    P = { spieler: namen.map((n) => ({ name: n, chips })), startChips: chips, runden, modus,
+          runde: 0, ansager: -1, pot: 0, phase: "scan" };
+    rundeStarten();
+    pkSpeichern();
+  }
+  function rundeStarten() {
+    const akt = P.spieler.map((s, i) => (s.chips > 0 ? i : -1)).filter((i) => i >= 0);
+    if (P.runde >= P.runden || akt.length < 2) { P.phase = "ende"; return; }
+    let a = P.ansager;
+    do { a = (a + 1) % P.spieler.length; } while (P.spieler[a].chips <= 0);
+    Object.assign(P, {
+      runde: P.runde + 1, ansager: a, aktiv: akt, phase: "scan", track: null,
+      tipps: {}, tippPos: 0, tippOffen: false, einsatz: 0, mit: {}, imSpiel: [], gesetzt: {},
+      wahl: {}, genau: {}, ergebnis: null,
+    });
+  }
+  // Karte wurde gescannt (egal ob im Poker oder im Spielen-Tab)
+  function pokerKarte(id) {
+    if (!pokerLaeuft() || (P.phase !== "scan" && P.phase !== "ergebnis")) return;
+    aendern(() => {
+      if (P.phase === "ergebnis") rundeStarten();
+      if (P.phase === "scan") { P.track = id; P.phase = "tipps"; }
+    });
+  }
+  function jahrLesen(id) {
+    const v = (($(id) && $(id).value) || "").trim();
+    const y = +v;
+    if (!/^\d{4}$/.test(v) || y < 1900 || y > MAX_JAHR) {
+      toast("Bitte ein Jahr zwischen 1900 und " + MAX_JAHR + " eingeben.");
+      return null;
+    }
+    return y;
+  }
+  function tippAbgeben() {
+    const y = jahrLesen("pk-jahr");
+    if (y === null) return;
+    const r = reihe();
+    aendern(() => {
+      P.tipps[r[P.tippPos]] = y;
+      P.tippPos += 1;
+      P.tippOffen = false;
+      if (P.tippPos >= r.length) P.phase = "einsatz";
+    });
+    if (navigator.vibrate) navigator.vibrate(30);
+  }
+  function einsatzOk() {
+    aendern(() => {
+      const g = {}, a = P.ansager;
+      g[a] = Math.min(P.einsatz, P.spieler[a].chips);
+      andere().forEach((i) => { if (P.mit[i]) g[i] = Math.min(P.einsatz, P.spieler[i].chips); });
+      P.imSpiel = reihe().filter((i) => g[i] !== undefined);
+      P.imSpiel.forEach((i) => { P.spieler[i].chips -= g[i]; P.pot += g[i]; });
+      P.gesetzt = g;
+      P.wahl = {}; P.genau = {};
+      if (P.imSpiel.length === 1) P.wahl[a] = true;   // alle anderen ausgestiegen
+      P.phase = "aufloesen";
+    });
+  }
+  function aufloesenHandy() {
+    const jahr = jahrLesen("pk-echt");
+    if (jahr === null) return;
+    const d = (i) => (P.tipps[i] === undefined ? Infinity : Math.abs(P.tipps[i] - jahr));
+    const min = Math.min(...P.imSpiel.map(d));
+    const gew = P.imSpiel.filter((i) => d(i) === min);
+    auszahlen(gew, gew.filter((i) => d(i) === 0), jahr);
+  }
+  function aufloesenZettel() {
+    const gew = P.imSpiel.filter((i) => P.wahl[i]);
+    if (gew.length) auszahlen(gew, gew.filter((i) => P.genau[i]), null);
+  }
+  function auszahlen(gew, genau, jahr) {
+    aendern(() => {
+      const anteil = Math.floor(P.pot / gew.length), rest = P.pot - anteil * gew.length;
+      const plus = {};
+      gew.forEach((i) => (plus[i] = anteil));
+      genau.forEach((i) => (plus[i] = (plus[i] || 0) + 1));   // Bonus-Chip aus der Schachtel
+      Object.keys(plus).forEach((i) => (P.spieler[i].chips += plus[i]));
+      P.ergebnis = { jahr, gew, genau, anteil, topf: P.pot, rest, plus };
+      P.pot = rest;
+      P.phase = "ergebnis";
+    });
+  }
+  const spielVorbei = () => P.runde >= P.runden || P.spieler.filter((s) => s.chips > 0).length < 2;
+
+  // ---------- Jahr-Poker: Anzeige ----------
+  function setupHtml() {
+    const rows = S.namen.map((n, k) =>
+      `<div class="nrow"><span class="dot" style="background:${FARBEN[k % FARBEN.length]}"></span>` +
+      `<input class="txt" data-n="${k}" value="${esc(n)}" placeholder="Name ${k + 1}" maxlength="16" autocomplete="off" autocapitalize="words">` +
+      `<button class="x" data-act="name-weg" data-k="${k}" aria-label="Person entfernen" ${S.namen.length <= 2 ? "disabled" : ""}>✕</button></div>`).join("");
+    const hinweis = S.modus === "handy"
+      ? "Das Handy geht reihum, jeder tippt verdeckt. Die App rechnet aus, wer am nächsten dran ist."
+      : "Jeder schreibt sein Jahr auf einen Zettel. Beim Auflösen tippt ihr an, wer gewonnen hat.";
+    return `<div class="pk-head"><div><p class="kicker">Spielmodus</p><h2>Jahr-<span>Poker</span></h2></div></div>
+      <p class="sub left">Song hören, Jahr geheim tippen, Chips setzen. Wer am nächsten dran ist, räumt die Mitte ab.</p>
+      <div class="card">
+        <p class="lbl first">Wer spielt mit?</p>${rows}
+        ${S.namen.length < 8 ? '<button class="btn-ghost btn-small" data-act="name-plus">+ Person</button>' : ""}
+        <div class="two">
+          <div><p class="lbl">Chips pro Person</p><div class="stepper"><button data-act="chips" data-d="-1" aria-label="weniger">−</button><b>${S.chips}</b><button data-act="chips" data-d="1" aria-label="mehr">+</button></div></div>
+          <div><p class="lbl">Runden</p><div class="stepper"><button data-act="runden" data-d="-5" aria-label="weniger">−</button><b>${S.runden}</b><button data-act="runden" data-d="5" aria-label="mehr">+</button></div></div>
+        </div>
+        <p class="lbl">Tipps abgeben</p>
+        <div class="seg"><button data-act="modus" data-v="handy" class="${S.modus === "handy" ? "sel" : ""}">Geheim im Handy</button><button data-act="modus" data-v="zettel" class="${S.modus === "zettel" ? "sel" : ""}">Auf Zettel</button></div>
+        <p class="seg-hint">${hinweis}</p>
+      </div>
+      <button class="cta" data-act="start" style="align-self:center">Spiel starten</button>
+      <div class="foot" style="margin-top:0"><button class="link" data-act="regeln">Wie geht Jahr-Poker?</button></div>`;
+  }
+  function kopfHtml() {
+    const titel = P.phase === "ende" ? "Endstand" : `Runde ${P.runde} <span>von ${P.runden}</span>`;
+    const pot = P.phase === "ende" ? "" : `<div class="pot">${CHIP}<div><b>${P.pot}</b><small>in der Mitte</small></div></div>`;
+    return `<div class="pk-head"><div><p class="kicker">Jahr-Poker</p><h2>${titel}</h2></div>${pot}</div>`;
+  }
+  function spielerHtml() {
+    const ph = P.phase, e = P.ergebnis;
+    return '<p class="lbl" style="margin:4px 0 -6px">Chipstand</p><div class="pl">' + P.spieler.map((s, i) => {
+      let tag = "", cls = "";
+      if (!P.aktiv.includes(i)) { tag = "keine Chips mehr"; cls = "raus"; }
+      else if (ph === "scan" || ph === "tipps" || ph === "einsatz") {
+        if (i === P.ansager) { tag = ph === "einsatz" ? "setzt" : "sagt an"; cls = "an"; }
+        if (ph === "tipps" && P.modus === "handy" && P.tipps[i] !== undefined) tag = (tag ? tag + " · " : "") + "✓ getippt";
+        if (ph === "einsatz" && i !== P.ansager && P.einsatz)
+          tag = P.mit[i] === true ? "geht mit" : P.mit[i] === false ? "steigt aus" : "überlegt …";
+      } else if (P.gesetzt[i] !== undefined) {
+        tag = "gesetzt: " + chipsWort(P.gesetzt[i]);
+        if (ph === "aufloesen" && i === P.ansager) cls = "an";
+      } else { tag = "ausgestiegen"; cls = "weg"; }
+      let delta = "";
+      if (ph === "ergebnis" && e) {
+        if (e.gew.includes(i)) cls = "win";
+        const v = (e.plus[i] || 0) - (P.gesetzt[i] || 0);
+        if (v) delta = `<span class="${v > 0 ? "plus" : "minus"}">${v > 0 ? "+" : "−"}${Math.abs(v)}</span>`;
+      }
+      return `<div class="p ${cls}">${av(i)}<span class="nm">${nameVon(i)}${tag ? `<small>${tag}</small>` : ""}</span><span class="cnt">${delta}${s.chips}${CHIP}</span></div>`;
+    }).join("") + "</div>";
+  }
+  function phaseHtml() {
+    const a = P.ansager;
+    if (P.phase === "scan") {
+      return `<div class="ph"><p class="kicker">Neue Karte</p>
+        <div class="who">${av(a, "lg")}<div><h3>${nameVon(a)} sagt an</h3><p>Karte scannen, alle hören zu. Das Jahr bleibt verdeckt.</p></div></div>
+        <button class="cta" data-act="scan">${QR_ICON}Karte scannen</button></div>`;
+    }
+    if (P.phase === "tipps" && P.modus === "zettel") {
+      return `<div class="ph"><p class="kicker">Geheim tippen</p><h3>Jeder schreibt ein Jahr auf</h3>
+        <p>Zettel umdrehen, wenn ihr fertig seid. Aufgedeckt wird erst nach den Einsätzen.</p>
+        <button class="cta" data-act="tipps-fertig">Alle haben getippt</button></div>`;
+    }
+    if (P.phase === "tipps") {
+      const r = reihe(), i = r[P.tippPos];
+      if (!P.tippOffen) {
+        return `<div class="ph"><p class="kicker">Geheim tippen · ${P.tippPos + 1} von ${r.length}</p>
+          <div class="handoff">${av(i, "xl")}<h3>Handy an ${nameVon(i)}</h3><p>Alle anderen schauen weg.</p></div>
+          <button class="cta" data-act="tipp-offen">Ich bin ${nameVon(i)}</button></div>`;
+      }
+      return `<form class="ph" data-form="tipp" autocomplete="off"><p class="kicker">${nameVon(i)}, dein Tipp</p>
+        <h3>Aus welchem Jahr ist der Song?</h3>
+        <input class="yr" id="pk-jahr" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Jahr" aria-label="Jahr" autofocus>
+        <button class="cta" type="submit">Verdeckt abgeben</button></form>`;
+    }
+    if (P.phase === "einsatz") {
+      const max = Math.min(3, P.spieler[a].chips);
+      const bets = [1, 2, 3].map((n) =>
+        `<button data-act="setzen" data-n="${n}" class="${P.einsatz === n ? "sel" : ""}" ${n > max ? "disabled" : ""}>${n}<small>${n === 1 ? "Chip" : "Chips"}</small></button>`).join("");
+      let rest = "<p>Wie sicher bist du dir? Setz 1 bis 3 Chips.</p>";
+      if (P.einsatz) {
+        const rows = andere().map((i) => {
+          const c = P.spieler[i].chips, betrag = Math.min(c, P.einsatz);
+          return `<div class="dec">${av(i)}<span class="nm">${nameVon(i)}<small>${chipsWort(c)}</small></span>` +
+            `<div class="seg sm"><button data-act="mit" data-i="${i}" data-v="1" class="${P.mit[i] === true ? "sel" : ""}">${c < P.einsatz ? "All-in " + betrag : "Mit " + betrag}</button>` +
+            `<button data-act="mit" data-i="${i}" data-v="0" class="${P.mit[i] === false ? "sel" : ""}">Raus</button></div></div>`;
+        }).join("");
+        const ok = andere().every((i) => typeof P.mit[i] === "boolean");
+        rest = `<p class="lbl">Reihum: mitgehen oder aussteigen?</p>${rows}
+          <button class="cta" data-act="einsatz-ok" ${ok ? "" : "disabled"}>Chips in die Mitte</button>`;
+      }
+      return `<div class="ph"><p class="kicker">Einsätze</p>
+        <div class="who">${av(a, "lg")}<div><h3>${nameVon(a)} setzt</h3></div></div>
+        <div class="bets">${bets}</div>${rest}</div>`;
+    }
+    if (P.phase === "aufloesen") {
+      const allein = P.imSpiel.length === 1;
+      if (P.modus === "handy") {
+        return `<form class="ph" data-form="echt" autocomplete="off"><p class="kicker">Auflösung</p><h3>Karte umdrehen!</h3>
+          <p>${allein ? `Alle anderen sind ausgestiegen, die Mitte geht an ${nameVon(a)}. ` : ""}Welches Jahr steht auf der Karte?</p>
+          <input class="yr" id="pk-echt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Jahr" aria-label="Jahr auf der Karte" autofocus>
+          <button class="cta" type="submit">Auflösen</button></form>`;
+      }
+      const rows = P.imSpiel.map((i) =>
+        `<div class="dec">${av(i)}<span class="nm">${nameVon(i)}</span><div class="seg sm">` +
+        `<button data-act="wahl" data-i="${i}" class="${P.wahl[i] ? "sel" : ""}">Am nächsten</button>` +
+        `<button data-act="genau" data-i="${i}" class="gold ${P.genau[i] ? "sel" : ""}">Genau!</button></div></div>`).join("");
+      const ok = P.imSpiel.some((i) => P.wahl[i]);
+      return `<div class="ph"><p class="kicker">Auflösung</p><h3>Karte umdrehen, Zettel zeigen</h3>
+        <p>${allein ? `Alle anderen sind ausgestiegen, die Mitte geht an ${nameVon(a)}. Lag ${nameVon(a)} sogar genau richtig?` : "Wer von euch lag am nächsten? Bei Gleichstand alle antippen. Genau richtig gibt 1 Chip extra."}</p>
+        ${rows}<button class="cta" data-act="auswerten" ${ok ? "" : "disabled"}>Chips verteilen</button></div>`;
+    }
+    if (P.phase === "ergebnis") {
+      const e = P.ergebnis, gew = e.gew.map(nameVon);
+      const haupt = gew.length === 1 ? `${gew[0]} holt ${chipsWort(e.topf)}` : `${liste(gew)} teilen sich ${chipsWort(e.topf)}: je ${e.anteil}`;
+      let extra = "";
+      if (P.imSpiel.length === 1) extra += "<p class='c'>Alle anderen sind ausgestiegen.</p>";
+      if (e.genau.length) extra += `<p class="c gold-t">Genau richtig! 1 Bonus-Chip für ${liste(e.genau.map(nameVon))}.</p>`;
+      if (e.rest) extra += `<p class="c">${chipsWort(e.rest)} ${e.rest === 1 ? "bleibt" : "bleiben"} für die nächste Runde in der Mitte.</p>`;
+      let tabelle = "";
+      if (e.jahr) {
+        const rows = reihe().filter((i) => P.tipps[i] !== undefined)
+          .map((i) => ({ i, d: Math.abs(P.tipps[i] - e.jahr) })).sort((x, y) => x.d - y.d);
+        tabelle = '<div class="tl">' + rows.map(({ i, d }) => {
+          const dabei = P.imSpiel.includes(i);
+          return `<div class="${e.gew.includes(i) ? "w" : ""}${dabei ? "" : " f"}">${av(i)}<span class="nm">${nameVon(i)}${dabei ? "" : "<small>ausgestiegen</small>"}</span>` +
+            `<b>${P.tipps[i]}</b><span class="d">${d === 0 ? "genau!" : "± " + d}</span></div>`;
+        }).join("") + "</div>";
+      }
+      return `<div class="ph"><p class="kicker">Auflösung</p>${e.jahr ? `<div class="jahr-gross">${e.jahr}</div>` : ""}
+        <h3 class="c">${haupt}</h3>${extra}${tabelle}
+        <button class="cta" data-act="weiter">${spielVorbei() ? "Zum Endstand" : "Nächste Runde"}</button></div>`;
+    }
+    return "";
+  }
+  function endeHtml() {
+    const sort = P.spieler.map((s, i) => ({ i, c: s.chips })).sort((x, y) => y.c - x.c);
+    const sieger = sort.filter((x) => x.c === sort[0].c).map((x) => nameVon(x.i));
+    let platz = 0, vorher = null;
+    const rows = sort.map((x, k) => {
+      if (x.c !== vorher) { platz = k + 1; vorher = x.c; }
+      return `<div class="rk${platz === 1 ? " gold" : ""}"><b class="nr">${platz}.</b>${av(x.i)}<span class="nm">${nameVon(x.i)}</span><span class="cnt">${x.c}${CHIP}</span></div>`;
+    }).join("");
+    const text = sieger.length === 1 ? `${sieger[0]} gewinnt!` : `${liste(sieger)} gewinnen gemeinsam!`;
+    return `<div class="ph"><div class="trophy">🏆</div><h3 class="c" style="font-size:1.4rem">${text}</h3>
+      <div class="rank">${rows}</div>
+      ${P.pot ? `<p class="c">${chipsWort(P.pot)} lagen am Ende noch in der Mitte und zählen nicht.</p>` : ""}
+      <button class="cta" data-act="revanche">Revanche</button>
+      <button class="btn-ghost" data-act="neu">Neues Spiel einrichten</button></div>`;
+  }
+  function fussHtml() {
+    const t = [];
+    if (undo.length) t.push('<button class="link" data-act="undo">Rückgängig</button>');
+    if (P.phase !== "ende") {
+      const scharf = Date.now() < beendenBis;
+      t.push(`<button class="link${scharf ? " warn" : ""}" data-act="beenden">${scharf ? "Wirklich beenden?" : "Spiel beenden"}</button>`);
+    }
+    t.push('<button class="link" data-act="regeln">Regeln</button>');
+    return '<div class="foot" style="margin-top:0">' + t.join("") + "</div>";
+  }
+  function miniAktualisieren() {
+    const zeig = pokerLaeuft() && !!current && P.track === current && (P.phase === "tipps" || P.phase === "einsatz");
+    $("mini").hidden = !zeig;
+    if (!zeig) return;
+    $("mini-sek").textContent = $("sek").textContent + ($("sek-unit").textContent ? " s" : "");
+    $("mini-state").textContent = $("state").textContent;
+  }
+  function pokerRender() {
+    const root = $("pk-root");
+    miniAktualisieren();
+    if (!P) { root.innerHTML = setupHtml(); return; }
+    root.innerHTML = kopfHtml() + (P.phase === "ende" ? endeHtml() : phaseHtml() + spielerHtml()) + fussHtml();
+    const f = root.querySelector("[autofocus]");
+    if (f && $("s-poker").classList.contains("on")) f.focus();
+  }
+
+  // ---------- Jahr-Poker: Knöpfe ----------
+  function pkAktion(act, d) {
+    switch (act) {
+      case "name-plus":
+        S.namen.push(""); setupSpeichern(); pokerRender();
+        { const ins = document.querySelectorAll("#pk-root .txt"); ins[ins.length - 1].focus(); }
+        break;
+      case "name-weg": S.namen.splice(+d.k, 1); setupSpeichern(); pokerRender(); break;
+      case "chips": S.chips = Math.max(2, Math.min(20, S.chips + +d.d)); setupSpeichern(); pokerRender(); break;
+      case "runden": S.runden = Math.max(5, Math.min(50, S.runden + +d.d)); setupSpeichern(); pokerRender(); break;
+      case "modus": S.modus = d.v === "zettel" ? "zettel" : "handy"; setupSpeichern(); pokerRender(); break;
+      case "start": {
+        const namen = S.namen.map((n) => n.trim()).filter(Boolean);
+        if (namen.length < 2) return toast("Trag mindestens zwei Namen ein.");
+        const klein = namen.map((n) => n.toLowerCase());
+        if (new Set(klein).size !== klein.length) return toast("Zwei Namen sind gleich. Mach sie unterscheidbar.");
+        neuesSpiel(namen, S.chips, S.runden, S.modus);
+        pokerRender(); tabPunkt(); window.scrollTo(0, 0);
+        break;
+      }
+      case "regeln": zeigeRegel("r-poker"); break;
+      case "scan": openScanner(); break;
+      case "tipp-offen": aendern(() => { P.tippOffen = true; }, false); break;
+      case "tipps-fertig": aendern(() => { P.phase = "einsatz"; }); break;
+      case "setzen": aendern(() => { P.einsatz = +d.n; }, false); break;
+      case "mit": aendern(() => { P.mit[+d.i] = d.v === "1"; }, false); break;
+      case "einsatz-ok": einsatzOk(); break;
+      case "wahl": aendern(() => { const i = +d.i; P.wahl[i] = !P.wahl[i]; if (!P.wahl[i]) P.genau[i] = false; }, false); break;
+      case "genau": aendern(() => { const i = +d.i; P.genau[i] = !P.genau[i]; if (P.genau[i]) P.wahl[i] = true; }, false); break;
+      case "auswerten": aufloesenZettel(); break;
+      case "weiter": aendern(rundeStarten); window.scrollTo(0, 0); break;
+      case "undo": rueckgaengig(); break;
+      case "beenden":
+        if (Date.now() < beendenBis) {
+          S.namen = P.spieler.map((s) => s.name); setupSpeichern();
+          P = null; undo = []; beendenBis = 0; pkSpeichern(); pokerRender(); tabPunkt();
+        } else {
+          beendenBis = Date.now() + 3000; pokerRender();
+          setTimeout(() => { if ($("s-poker").classList.contains("on") && P) pokerRender(); }, 3100);
+        }
+        break;
+      case "revanche":
+        neuesSpiel(P.spieler.map((s) => s.name), P.startChips, P.runden, P.modus);
+        pokerRender(); tabPunkt(); window.scrollTo(0, 0);
+        break;
+      case "neu":
+        S.namen = P.spieler.map((s) => s.name); setupSpeichern();
+        P = null; undo = []; pkSpeichern(); pokerRender(); tabPunkt();
+        break;
+    }
+  }
+  $("s-poker").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    e.preventDefault();
+    pkAktion(b.dataset.act, b.dataset);
+  });
+  $("s-poker").addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (e.target.dataset.form === "tipp") tippAbgeben();
+    if (e.target.dataset.form === "echt") aufloesenHandy();
+  });
+  $("s-poker").addEventListener("input", (e) => {
+    const t = e.target;
+    if (t.dataset.n !== undefined) { S.namen[+t.dataset.n] = t.value; setupSpeichern(); }
+    if (t.classList.contains("yr")) t.value = t.value.replace(/\D/g, "").slice(0, 4);
+  });
+  $("mini-toggle").onclick = toggle;
+  $("mini-restart").onclick = () => nochmal(false);
 
   // ---------- Start ----------
   (async function init() {
@@ -687,7 +1593,7 @@
     show("main");
     updateDeviceLabel();
     const pending = store.get(K.pending);
-    if (pending) { store.del(K.pending); play(pending); }
+    if (pending) { store.del(K.pending); gescannt(pending); }
   })();
 })();
 </script>
